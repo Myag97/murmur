@@ -1452,6 +1452,14 @@
     // language codes Google said it has no such voice for
     lastProblem: ""
   };
+  var fails = [];
+  function failed(why) {
+    const now = Date.now();
+    while (fails.length && now - fails[0] > 10 * 6e4) fails.shift();
+    fails.push(now);
+    state.pauseUntil = now + (fails.length >= 2 ? 15 * 6e4 : 6e4);
+    state.lastProblem = why;
+  }
   function syncUsage(saved) {
     const m = monthKey();
     if (state.usage.month !== m) state.usage = { month: m, chars: 0 };
@@ -1522,8 +1530,7 @@
         signal: ctl.signal
       });
     } catch {
-      state.pauseUntil = Date.now() + 6e4;
-      state.lastProblem = "Couldn't reach Google, so Murmur's own voice is reading.";
+      failed("Couldn't reach Google, so Murmur's own voice is reading.");
       return null;
     } finally {
       clearTimeout(timer);
@@ -1546,8 +1553,7 @@
         state.badKey = settings2.googleKey;
         state.lastProblem = "Google did not accept the key: " + (msg || res.status);
       } else {
-        state.pauseUntil = Date.now() + 6e4;
-        state.lastProblem = "Google was busy, so Murmur's own voice is reading for a minute.";
+        failed("Google was busy, so Murmur's own voice is reading for now.");
       }
       return null;
     }
@@ -1560,6 +1566,7 @@
     syncUsage(settings2.onlineUsage);
     state.usage.chars += text.length;
     state.lastProblem = "";
+    fails.length = 0;
     onUsage?.({ month: state.usage.month, add: text.length });
     return { audio, chars: text.length };
   }

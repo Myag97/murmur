@@ -2534,8 +2534,8 @@ Originally allocated`);
         var getExecutableName = () => thisProgram || "./this.program";
         var getEnvStrings = () => {
           if (!getEnvStrings.strings) {
-            var lang = (typeof navigator == "object" && navigator.languages && navigator.languages[0] || "C").replace("-", "_") + ".UTF-8";
-            var env3 = { "USER": "web_user", "LOGNAME": "web_user", "PATH": "/", "PWD": "/", "HOME": "/home/web_user", "LANG": lang, "_": getExecutableName() };
+            var lang2 = (typeof navigator == "object" && navigator.languages && navigator.languages[0] || "C").replace("-", "_") + ".UTF-8";
+            var env3 = { "USER": "web_user", "LOGNAME": "web_user", "PATH": "/", "PWD": "/", "HOME": "/home/web_user", "LANG": lang2, "_": getExecutableName() };
             for (var x2 in ENV) {
               if (ENV[x2] === void 0) delete env3[x2];
               else env3[x2] = ENV[x2];
@@ -8205,7 +8205,7 @@ var require_jszip_min = __commonJS({
         function P3(e3, t3) {
           e3.pending_buf[e3.pending++] = t3 >>> 8 & 255, e3.pending_buf[e3.pending++] = 255 & t3;
         }
-        function L2(e3, t3) {
+        function L3(e3, t3) {
           var r3, n3, i4 = e3.max_chain_length, s4 = e3.strstart, a3 = e3.prev_length, o4 = e3.nice_match, h4 = e3.strstart > e3.w_size - z2 ? e3.strstart - (e3.w_size - z2) : 0, u4 = e3.window, l3 = e3.w_mask, f4 = e3.prev, c4 = e3.strstart + S2, d4 = u4[s4 + a3 - 1], p4 = u4[s4 + a3];
           e3.prev_length >= e3.good_match && (i4 >>= 2), o4 > e3.lookahead && (o4 = e3.lookahead);
           do {
@@ -8239,7 +8239,7 @@ var require_jszip_min = __commonJS({
               if (j2(e3), e3.lookahead < z2 && t3 === l2) return A3;
               if (0 === e3.lookahead) break;
             }
-            if (r3 = 0, e3.lookahead >= x2 && (e3.ins_h = (e3.ins_h << e3.hash_shift ^ e3.window[e3.strstart + x2 - 1]) & e3.hash_mask, r3 = e3.prev[e3.strstart & e3.w_mask] = e3.head[e3.ins_h], e3.head[e3.ins_h] = e3.strstart), 0 !== r3 && e3.strstart - r3 <= e3.w_size - z2 && (e3.match_length = L2(e3, r3)), e3.match_length >= x2) if (n3 = u3._tr_tally(e3, e3.strstart - e3.match_start, e3.match_length - x2), e3.lookahead -= e3.match_length, e3.match_length <= e3.max_lazy_match && e3.lookahead >= x2) {
+            if (r3 = 0, e3.lookahead >= x2 && (e3.ins_h = (e3.ins_h << e3.hash_shift ^ e3.window[e3.strstart + x2 - 1]) & e3.hash_mask, r3 = e3.prev[e3.strstart & e3.w_mask] = e3.head[e3.ins_h], e3.head[e3.ins_h] = e3.strstart), 0 !== r3 && e3.strstart - r3 <= e3.w_size - z2 && (e3.match_length = L3(e3, r3)), e3.match_length >= x2) if (n3 = u3._tr_tally(e3, e3.strstart - e3.match_start, e3.match_length - x2), e3.lookahead -= e3.match_length, e3.match_length <= e3.max_lazy_match && e3.lookahead >= x2) {
               for (e3.match_length--; e3.strstart++, e3.ins_h = (e3.ins_h << e3.hash_shift ^ e3.window[e3.strstart + x2 - 1]) & e3.hash_mask, r3 = e3.prev[e3.strstart & e3.w_mask] = e3.head[e3.ins_h], e3.head[e3.ins_h] = e3.strstart, 0 != --e3.match_length; ) ;
               e3.strstart++;
             } else e3.strstart += e3.match_length, e3.match_length = 0, e3.ins_h = e3.window[e3.strstart], e3.ins_h = (e3.ins_h << e3.hash_shift ^ e3.window[e3.strstart + 1]) & e3.hash_mask;
@@ -8254,7 +8254,7 @@ var require_jszip_min = __commonJS({
               if (j2(e3), e3.lookahead < z2 && t3 === l2) return A3;
               if (0 === e3.lookahead) break;
             }
-            if (r3 = 0, e3.lookahead >= x2 && (e3.ins_h = (e3.ins_h << e3.hash_shift ^ e3.window[e3.strstart + x2 - 1]) & e3.hash_mask, r3 = e3.prev[e3.strstart & e3.w_mask] = e3.head[e3.ins_h], e3.head[e3.ins_h] = e3.strstart), e3.prev_length = e3.match_length, e3.prev_match = e3.match_start, e3.match_length = x2 - 1, 0 !== r3 && e3.prev_length < e3.max_lazy_match && e3.strstart - r3 <= e3.w_size - z2 && (e3.match_length = L2(e3, r3), e3.match_length <= 5 && (1 === e3.strategy || e3.match_length === x2 && 4096 < e3.strstart - e3.match_start) && (e3.match_length = x2 - 1)), e3.prev_length >= x2 && e3.match_length <= e3.prev_length) {
+            if (r3 = 0, e3.lookahead >= x2 && (e3.ins_h = (e3.ins_h << e3.hash_shift ^ e3.window[e3.strstart + x2 - 1]) & e3.hash_mask, r3 = e3.prev[e3.strstart & e3.w_mask] = e3.head[e3.ins_h], e3.head[e3.ins_h] = e3.strstart), e3.prev_length = e3.match_length, e3.prev_match = e3.match_start, e3.match_length = x2 - 1, 0 !== r3 && e3.prev_length < e3.max_lazy_match && e3.strstart - r3 <= e3.w_size - z2 && (e3.match_length = L3(e3, r3), e3.match_length <= 5 && (1 === e3.strategy || e3.match_length === x2 && 4096 < e3.strstart - e3.match_start) && (e3.match_length = x2 - 1)), e3.prev_length >= x2 && e3.match_length <= e3.prev_length) {
               for (i4 = e3.strstart + e3.lookahead - x2, n3 = u3._tr_tally(e3, e3.strstart - 1 - e3.prev_match, e3.prev_length - x2), e3.lookahead -= e3.prev_length - 1, e3.prev_length -= 2; ++e3.strstart <= i4 && (e3.ins_h = (e3.ins_h << e3.hash_shift ^ e3.window[e3.strstart + x2 - 1]) & e3.hash_mask, r3 = e3.prev[e3.strstart & e3.w_mask] = e3.head[e3.ins_h], e3.head[e3.ins_h] = e3.strstart), 0 != --e3.prev_length; ) ;
               if (e3.match_available = 0, e3.match_length = x2 - 1, e3.strstart++, n3 && (N3(e3, false), 0 === e3.strm.avail_out)) return A3;
             } else if (e3.match_available) {
@@ -8466,7 +8466,7 @@ var require_jszip_min = __commonJS({
       }, {}], 49: [function(e2, t2, r2) {
         "use strict";
         var I2 = e2("../utils/common"), O2 = e2("./adler32"), B2 = e2("./crc32"), R2 = e2("./inffast"), T2 = e2("./inftrees"), D2 = 1, F3 = 2, N3 = 0, U3 = -2, P3 = 1, n2 = 852, i3 = 592;
-        function L2(e3) {
+        function L3(e3) {
           return (e3 >>> 24 & 255) + (e3 >>> 8 & 65280) + ((65280 & e3) << 8) + ((255 & e3) << 24);
         }
         function s3() {
@@ -8611,7 +8611,7 @@ var require_jszip_min = __commonJS({
                 if (0 === o4) break e;
                 o4--, u4 += n3[s4++] << l3, l3 += 8;
               }
-              e3.adler = r3.check = L2(u4), l3 = u4 = 0, r3.mode = 11;
+              e3.adler = r3.check = L3(u4), l3 = u4 = 0, r3.mode = 11;
             case 11:
               if (0 === r3.havedict) return e3.next_out = a3, e3.avail_out = h4, e3.next_in = s4, e3.avail_in = o4, r3.hold = u4, r3.bits = l3, 2;
               e3.adler = r3.check = 1, r3.mode = 12;
@@ -8830,7 +8830,7 @@ var require_jszip_min = __commonJS({
                   if (0 === o4) break e;
                   o4--, u4 |= n3[s4++] << l3, l3 += 8;
                 }
-                if (c4 -= h4, e3.total_out += c4, r3.total += c4, c4 && (e3.adler = r3.check = r3.flags ? B2(r3.check, i4, c4, a3 - c4) : O2(r3.check, i4, c4, a3 - c4)), c4 = h4, (r3.flags ? u4 : L2(u4)) !== r3.check) {
+                if (c4 -= h4, e3.total_out += c4, r3.total += c4, c4 && (e3.adler = r3.check = r3.flags ? B2(r3.check, i4, c4, a3 - c4) : O2(r3.check, i4, c4, a3 - c4)), c4 = h4, (r3.flags ? u4 : L3(u4)) !== r3.check) {
                   e3.msg = "incorrect data check", r3.mode = 30;
                   break;
                 }
@@ -8939,7 +8939,7 @@ var require_jszip_min = __commonJS({
         function P3(e3, t3, r3) {
           e3.bi_valid > d3 - r3 ? (e3.bi_buf |= t3 << e3.bi_valid & 65535, U3(e3, e3.bi_buf), e3.bi_buf = t3 >> d3 - e3.bi_valid, e3.bi_valid += r3 - d3) : (e3.bi_buf |= t3 << e3.bi_valid & 65535, e3.bi_valid += r3);
         }
-        function L2(e3, t3, r3) {
+        function L3(e3, t3, r3) {
           P3(e3, r3[2 * t3], r3[2 * t3 + 1]);
         }
         function j2(e3, t3) {
@@ -8974,8 +8974,8 @@ var require_jszip_min = __commonJS({
         }
         function K2(e3, t3, r3) {
           var n3, i4, s4, a3, o4 = 0;
-          if (0 !== e3.last_lit) for (; n3 = e3.pending_buf[e3.d_buf + 2 * o4] << 8 | e3.pending_buf[e3.d_buf + 2 * o4 + 1], i4 = e3.pending_buf[e3.l_buf + o4], o4++, 0 === n3 ? L2(e3, i4, t3) : (L2(e3, (s4 = A3[i4]) + u3 + 1, t3), 0 !== (a3 = w3[s4]) && P3(e3, i4 -= I2[s4], a3), L2(e3, s4 = N3(--n3), r3), 0 !== (a3 = k4[s4]) && P3(e3, n3 -= T2[s4], a3)), o4 < e3.last_lit; ) ;
-          L2(e3, m3, t3);
+          if (0 !== e3.last_lit) for (; n3 = e3.pending_buf[e3.d_buf + 2 * o4] << 8 | e3.pending_buf[e3.d_buf + 2 * o4 + 1], i4 = e3.pending_buf[e3.l_buf + o4], o4++, 0 === n3 ? L3(e3, i4, t3) : (L3(e3, (s4 = A3[i4]) + u3 + 1, t3), 0 !== (a3 = w3[s4]) && P3(e3, i4 -= I2[s4], a3), L3(e3, s4 = N3(--n3), r3), 0 !== (a3 = k4[s4]) && P3(e3, n3 -= T2[s4], a3)), o4 < e3.last_lit; ) ;
+          L3(e3, m3, t3);
         }
         function Y2(e3, t3) {
           var r3, n3, i4, s4 = t3.dyn_tree, a3 = t3.stat_desc.static_tree, o4 = t3.stat_desc.has_stree, h4 = t3.stat_desc.elems, u4 = -1;
@@ -9003,8 +9003,8 @@ var require_jszip_min = __commonJS({
         function V2(e3, t3, r3) {
           var n3, i4, s4 = -1, a3 = t3[1], o4 = 0, h4 = 7, u4 = 4;
           for (0 === a3 && (h4 = 138, u4 = 3), n3 = 0; n3 <= r3; n3++) if (i4 = a3, a3 = t3[2 * (n3 + 1) + 1], !(++o4 < h4 && i4 === a3)) {
-            if (o4 < u4) for (; L2(e3, i4, e3.bl_tree), 0 != --o4; ) ;
-            else 0 !== i4 ? (i4 !== s4 && (L2(e3, i4, e3.bl_tree), o4--), L2(e3, b3, e3.bl_tree), P3(e3, o4 - 3, 2)) : o4 <= 10 ? (L2(e3, v3, e3.bl_tree), P3(e3, o4 - 3, 3)) : (L2(e3, y3, e3.bl_tree), P3(e3, o4 - 11, 7));
+            if (o4 < u4) for (; L3(e3, i4, e3.bl_tree), 0 != --o4; ) ;
+            else 0 !== i4 ? (i4 !== s4 && (L3(e3, i4, e3.bl_tree), o4--), L3(e3, b3, e3.bl_tree), P3(e3, o4 - 3, 2)) : o4 <= 10 ? (L3(e3, v3, e3.bl_tree), P3(e3, o4 - 3, 3)) : (L3(e3, y3, e3.bl_tree), P3(e3, o4 - 11, 7));
             s4 = i4, u4 = (o4 = 0) === a3 ? (h4 = 138, 3) : i4 === a3 ? (h4 = 6, 3) : (h4 = 7, 4);
           }
         }
@@ -9049,7 +9049,7 @@ var require_jszip_min = __commonJS({
         }, r2._tr_tally = function(e3, t3, r3) {
           return e3.pending_buf[e3.d_buf + 2 * e3.last_lit] = t3 >>> 8 & 255, e3.pending_buf[e3.d_buf + 2 * e3.last_lit + 1] = 255 & t3, e3.pending_buf[e3.l_buf + e3.last_lit] = 255 & r3, e3.last_lit++, 0 === t3 ? e3.dyn_ltree[2 * r3]++ : (e3.matches++, t3--, e3.dyn_ltree[2 * (A3[r3] + u3 + 1)]++, e3.dyn_dtree[2 * N3(t3)]++), e3.last_lit === e3.lit_bufsize - 1;
         }, r2._tr_align = function(e3) {
-          P3(e3, 2, 3), L2(e3, m3, z2), function(e4) {
+          P3(e3, 2, 3), L3(e3, m3, z2), function(e4) {
             16 === e4.bi_valid ? (U3(e4, e4.bi_buf), e4.bi_buf = 0, e4.bi_valid = 0) : 8 <= e4.bi_valid && (e4.pending_buf[e4.pending++] = 255 & e4.bi_buf, e4.bi_buf >>= 8, e4.bi_valid -= 8);
           }(e3);
         };
@@ -39143,7 +39143,7 @@ var Ia = U(() => {
     });
     var S2 = console.log.bind(console), $4 = console.error.bind(console), v3 = S2, x2 = $4;
     Object.assign(n2, b3), b3 = null;
-    var T2, E2, I2, z2, O2, D2, L2, q3, Q2, W2, Z2, we, H2, j2 = n2.wasmBinary, te3 = false, X2 = (s3) => s3.startsWith("file://");
+    var T2, E2, I2, z2, O2, D2, L3, q3, Q2, W2, Z2, we, H2, j2 = n2.wasmBinary, te3 = false, X2 = (s3) => s3.startsWith("file://");
     function ue() {
       return T2.buffer != z2.buffer && Ce2(), z2;
     }
@@ -39154,7 +39154,7 @@ var Ia = U(() => {
       return T2.buffer != z2.buffer && Ce2(), D2;
     }
     function re2() {
-      return T2.buffer != z2.buffer && Ce2(), L2;
+      return T2.buffer != z2.buffer && Ce2(), L3;
     }
     function C2() {
       return T2.buffer != z2.buffer && Ce2(), q3;
@@ -39206,7 +39206,7 @@ var Ia = U(() => {
     }
     function Ce2() {
       var s3 = T2.buffer;
-      n2.HEAP8 = z2 = new Int8Array(s3), n2.HEAP16 = D2 = new Int16Array(s3), n2.HEAPU8 = O2 = new Uint8Array(s3), n2.HEAPU16 = L2 = new Uint16Array(s3), n2.HEAP32 = q3 = new Int32Array(s3), n2.HEAPU32 = Q2 = new Uint32Array(s3), n2.HEAPF32 = W2 = new Float32Array(s3), n2.HEAPF64 = H2 = new Float64Array(s3), n2.HEAP64 = Z2 = new BigInt64Array(s3), n2.HEAPU64 = we = new BigUint64Array(s3);
+      n2.HEAP8 = z2 = new Int8Array(s3), n2.HEAP16 = D2 = new Int16Array(s3), n2.HEAPU8 = O2 = new Uint8Array(s3), n2.HEAPU16 = L3 = new Uint16Array(s3), n2.HEAP32 = q3 = new Int32Array(s3), n2.HEAPU32 = Q2 = new Uint32Array(s3), n2.HEAPF32 = W2 = new Float32Array(s3), n2.HEAPF64 = H2 = new Float64Array(s3), n2.HEAP64 = Z2 = new BigInt64Array(s3), n2.HEAPU64 = we = new BigUint64Array(s3);
     }
     function _t() {
       u3 ? startWorker(n2) : Y2.Ca();
@@ -41636,7 +41636,7 @@ var ie = U(() => {
     let I2 = a2 < 2 ? "" : `
   fn i2o_${e2}(indices: ${f3.indices}) -> u32 {
     return ${E2.join("+")};
-  }`, z2 = (C2) => (g3.indicesToOffset = true, a2 < 2 ? C2 : `i2o_${e2}(${C2})`), O2 = (...C2) => a2 === 0 ? "0u" : `${f3.indices}(${C2.map(b3).join(",")})`, D2 = (C2, V2) => a2 < 2 ? `${C2}` : `${F(C2, V2, a2)}`, L2 = (C2, V2, de2) => a2 < 2 ? `${C2}=${de2};` : `${F(C2, V2, a2)}=${de2};`, q3 = {}, Q2 = (C2, V2) => {
+  }`, z2 = (C2) => (g3.indicesToOffset = true, a2 < 2 ? C2 : `i2o_${e2}(${C2})`), O2 = (...C2) => a2 === 0 ? "0u" : `${f3.indices}(${C2.map(b3).join(",")})`, D2 = (C2, V2) => a2 < 2 ? `${C2}` : `${F(C2, V2, a2)}`, L3 = (C2, V2, de2) => a2 < 2 ? `${C2}=${de2};` : `${F(C2, V2, a2)}=${de2};`, q3 = {}, Q2 = (C2, V2) => {
       g3.broadcastedIndicesToOffset = true;
       let de2 = `${V2.name}broadcastedIndicesTo${e2}Offset`;
       if (de2 in q3) return `${de2}(${C2})`;
@@ -41687,7 +41687,7 @@ var ie = U(() => {
       let C2 = [], V2 = false;
       return g3.offsetToIndices && (C2.push(x2), V2 = true), g3.indicesToOffset && (C2.push(I2), V2 = true), g3.broadcastedIndicesToOffset && (Object.values(q3).forEach((de2) => C2.push(de2)), V2 = true), g3.set && (C2.push(ue), V2 = true), g3.setByIndices && (C2.push(X2), V2 = true), g3.get && (C2.push(H2), V2 = true), g3.getByIndices && (C2.push(we), V2 = true), !i3 && V2 && C2.unshift(`const ${S2} = ${f3.indices}(${r2.join(",")});`, `const ${$4} = ${f3.indices}(${k.computeStrides(r2).join(",")});`), C2.join(`
 `);
-    }, type: f3, offsetToIndices: T2, indicesToOffset: z2, broadcastedIndicesToOffset: Q2, indices: O2, indicesGet: D2, indicesSet: L2, set: (...C2) => {
+    }, type: f3, offsetToIndices: T2, indicesToOffset: z2, broadcastedIndicesToOffset: Q2, indices: O2, indicesGet: D2, indicesSet: L3, set: (...C2) => {
       if (C2.length !== a2 + 1) throw new Error(`indices length must be ${a2}`);
       let V2 = C2[a2];
       if (typeof V2 != "string") throw new Error("value must be string");
@@ -42332,7 +42332,7 @@ var Fr = U(() => {
     let z2 = [{ dims: p3, dataType: t2.dataType, gpuDataType: 0 }];
     m3 && z2.push({ dims: b3, dataType: t2.dataType, gpuDataType: 0 });
     let O2 = (D2) => {
-      let L2 = P("q", t2.dataType, t2.dims, S2), q3 = P("key", r2.dataType, r2.dims, S2), Q2 = [L2, q3];
+      let L3 = P("q", t2.dataType, t2.dims, S2), q3 = P("key", r2.dataType, r2.dims, S2), Q2 = [L3, q3];
       if (E2) {
         let X2 = P("past_key", n2.dataType, n2.dims, S2);
         Q2.push(X2);
@@ -42348,8 +42348,8 @@ var Fr = U(() => {
       return `
   const TILE_SIZE = ${v3}u;
 
-  var<workgroup> tileQ: array<${L2.type.storage}, ${v3 * v3}>;
-  var<workgroup> tileK: array<${L2.type.storage}, ${v3 * v3}>;
+  var<workgroup> tileQ: array<${L3.type.storage}, ${v3 * v3}>;
+  var<workgroup> tileK: array<${L3.type.storage}, ${v3 * v3}>;
   ${D2.registerUniforms(te3).declareVariables(...Q2, ...H2)}
   ${D2.mainStart([v3, v3, 1])}
     // x holds the N and y holds the M
@@ -42424,8 +42424,8 @@ var Fr = U(() => {
     let E2 = (I2) => {
       let z2 = P("probs", t2.dataType, t2.dims), O2 = P("v", r2.dataType, r2.dims), D2 = [z2, O2];
       v3 && D2.push(P("past_value", n2.dataType, n2.dims));
-      let L2 = a2 ? P("seq_lens", a2.dataType, a2.dims) : void 0;
-      a2 && D2.push(L2);
+      let L3 = a2 ? P("seq_lens", a2.dataType, a2.dims) : void 0;
+      a2 && D2.push(L3);
       let q3 = u3 ? P("total_sequence_length_input", u3.dataType, u3.dims) : void 0;
       u3 && D2.push(q3);
       let W2 = [M("output", t2.dataType, g3)];
@@ -42445,7 +42445,7 @@ var Fr = U(() => {
    let n = global_id.x;
    let sequence_length = uniforms.M;
    var total_sequence_length = uniforms.K;
-   ${lo(L2, q3, true)}
+   ${lo(L3, q3, true)}
    let offsetA = workgroup_id.z * uniforms.M * uniforms.K + m * uniforms.K;
    let absKvHeadIdx = batchIdx * kv_num_heads + kvHeadIdx; // kvHeadIdx is relative to the batch
    ${v3 && m3 ? "let pastValueOffset = absKvHeadIdx * uniforms.N * uniforms.past_sequence_length + n;" : ""};
@@ -43223,7 +43223,7 @@ var Yr = U(() => {
     let a2 = e2[0].dims, u3 = e2[1].dims, d3 = a2[a2.length - 2], c3 = u3[u3.length - 1], p3 = a2[a2.length - 1], m3 = ce(c3), f3 = ce(p3), b3 = ce(d3), g3 = k.size(r2) / m3 / b3, _3 = e2.length > 2, S2 = n2 ? n2.slice(0, -2) : r2.slice(0, -2), v3 = [k.size(S2), d3, c3], x2 = [{ type: 12, data: g3 }, { type: 12, data: d3 }, { type: 12, data: c3 }, { type: 12, data: p3 }];
     qe(t2, x2), x2.push(...N(S2, a2, u3)), _3 && x2.push(...N(e2[2].dims)), x2.push(...N(v3));
     let T2 = (E2) => {
-      let I2 = Lr("batch_dims", e2[0].dataType, S2.length), z2 = P("a", e2[0].dataType, a2.length, f3), O2 = P("b", e2[1].dataType, u3.length, m3), D2 = M("output", e2[0].dataType, v3.length, m3), L2 = be(D2.type.tensor), q3 = Fe(t2, D2.type.value, L2), Q2 = [z2, O2], W2 = "";
+      let I2 = Lr("batch_dims", e2[0].dataType, S2.length), z2 = P("a", e2[0].dataType, a2.length, f3), O2 = P("b", e2[1].dataType, u3.length, m3), D2 = M("output", e2[0].dataType, v3.length, m3), L3 = be(D2.type.tensor), q3 = Fe(t2, D2.type.value, L3), Q2 = [z2, O2], W2 = "";
       if (_3) {
         let H2 = o3 ? m3 : 1;
         Q2.push(P("bias", e2[2].dataType, e2[2].dims.length, H2)), W2 = `${o3 ? `value += bias[col / ${H2}];` : `value += ${D2.type.value}(bias[row + i]);`}`;
@@ -43577,8 +43577,8 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
   }, Jt = (e2, t2, r2, n2, o3 = false, i3) => {
     let a2 = e2[0].dims, u3 = e2[1].dims, d3 = a2.slice(0, -2), c3 = u3.slice(0, -2), p3 = n2 ? n2.slice(0, -2) : r2.slice(0, -2), m3 = k.size(p3), f3 = a2[a2.length - 2], b3 = a2[a2.length - 1], g3 = u3[u3.length - 1], _3 = b3 % 4 === 0 && g3 % 4 === 0, S2 = f3 <= 8 ? [4, 1, 1] : [4, 4, 1], $4 = [8, 8, 1], v3 = [Math.ceil(g3 / $4[0] / S2[0]), Math.ceil(f3 / $4[1] / S2[1]), Math.ceil(m3 / $4[2] / S2[2])], x2 = _3 ? 4 : 1, T2 = [...d3, f3, b3 / x2], E2 = T2.length, I2 = [...c3, b3, g3 / x2], z2 = I2.length, O2 = [m3, f3, g3 / x2], D2 = [{ type: 6, data: f3 }, { type: 6, data: g3 }, { type: 6, data: b3 }];
     qe(t2, D2), D2.push(...N(p3, T2, I2));
-    let L2 = ["rank", "rank"], q3 = e2.length > 2;
-    q3 && (D2.push(...N(e2[2].dims)), L2.push("rank")), D2.push(...N(O2));
+    let L3 = ["rank", "rank"], q3 = e2.length > 2;
+    q3 && (D2.push(...N(e2[2].dims)), L3.push("rank")), D2.push(...N(O2));
     let Q2 = (W2) => {
       let Z2 = p3.length, we = Lr("batchDims", e2[0].dataType, Z2, 1), H2 = be(e2[0].dataType), j2 = P("a", e2[0].dataType, E2, x2), te3 = P("b", e2[1].dataType, z2, x2), X2 = M("result", e2[0].dataType, O2.length, x2), ue = [j2, te3];
       if (q3) {
@@ -43594,7 +43594,7 @@ fn main(@builtin(local_invocation_id) localId : vec3<u32>,
   ${_3 ? mo(S2, $4, H2, we) : fo(S2, $4, H2, we)}
                    `;
     };
-    return { name: "MatMul", shaderCache: { hint: `${S2};${t2.activation};${_3};${o3}`, inputDependencies: L2 }, getRunData: () => ({ outputs: [{ dims: i3 ? i3(r2) : r2, dataType: e2[0].dataType }], dispatchGroup: { x: v3[0], y: v3[1], z: v3[2] }, programUniforms: D2 }), getShaderSource: Q2 };
+    return { name: "MatMul", shaderCache: { hint: `${S2};${t2.activation};${_3};${o3}`, inputDependencies: L3 }, getRunData: () => ({ outputs: [{ dims: i3 ? i3(r2) : r2, dataType: e2[0].dataType }], dispatchGroup: { x: v3[0], y: v3[1], z: v3[2] }, programUniforms: D2 }), getShaderSource: Q2 };
   };
 });
 var pf;
@@ -43609,8 +43609,8 @@ var Nu = U(() => {
   Mu();
   Xr();
   pf = (e2, t2, r2, n2, o3 = false, i3, a2 = 4, u3 = 4, d3 = 4, c3 = "f32") => {
-    let p3 = (L2) => {
-      switch (L2) {
+    let p3 = (L3) => {
+      switch (L3) {
         case 1:
           return "resData = x[xIndex];";
         case 3:
@@ -43618,16 +43618,16 @@ var Nu = U(() => {
         case 4:
           return "resData = x[xIndex / 4];";
         default:
-          throw new Error(`innerElementSize ${L2} is not supported.`);
+          throw new Error(`innerElementSize ${L3} is not supported.`);
       }
-    }, m3 = (L2) => {
-      switch (L2) {
+    }, m3 = (L3) => {
+      switch (L3) {
         case 1:
           return "return w[row * i32(uniforms.w_shape[3]) + colIn];";
         case 4:
           return "return w[row * i32(uniforms.w_shape[3]) / 4 + colIn];";
         default:
-          throw new Error(`innerElementSize ${L2} is not supported.`);
+          throw new Error(`innerElementSize ${L3} is not supported.`);
       }
     }, f3 = e2 ? `
     let coord = vec4<i32>(batch, xRow, xCol, xCh);
@@ -43713,7 +43713,7 @@ var Nu = U(() => {
   }, Uu = (e2, t2, r2, n2, o3, i3, a2, u3, d3) => {
     let c3 = t2.format === "NHWC", p3 = c3 ? e2[0].dims[3] : e2[0].dims[1], m3 = r2[0], f3 = c3 ? r2[2] : r2[3], b3 = c3 ? r2[1] : r2[2], g3 = c3 ? r2[3] : r2[1], _3 = c3 && (p3 % 4 === 0 || p3 % 3 === 0) && g3 % 4 === 0, S2 = c3 ? g3 : f3 * b3, $4 = c3 ? f3 * b3 : g3, v3 = [8, 8, 1], x2 = n2 <= 8 ? [4, 1, 1] : [4, 4, 1], T2 = [Math.ceil(S2 / v3[0] / x2[0]), Math.ceil($4 / v3[1] / x2[1]), Math.ceil(m3 / v3[2] / x2[2])];
     se("verbose", () => `[conv2d_mm_webgpu] dispatch = ${T2}`);
-    let E2 = _3 ? c3 && p3 % 4 !== 0 ? 3 : 4 : 1, I2 = v3[1] * x2[1], z2 = v3[0] * x2[0], O2 = Math.max(v3[0] * E2, v3[1]), D2 = n2 % I2 === 0, L2 = o3 % z2 === 0, q3 = i3 % O2 === 0, Q2 = _3 ? [E2, 4, 4] : [1, 1, 1], W2 = [{ type: 6, data: n2 }, { type: 6, data: o3 }, { type: 6, data: i3 }, { type: 6, data: [t2.pads[0], t2.pads[1]] }, { type: 6, data: t2.strides }, { type: 6, data: t2.dilations }];
+    let E2 = _3 ? c3 && p3 % 4 !== 0 ? 3 : 4 : 1, I2 = v3[1] * x2[1], z2 = v3[0] * x2[0], O2 = Math.max(v3[0] * E2, v3[1]), D2 = n2 % I2 === 0, L3 = o3 % z2 === 0, q3 = i3 % O2 === 0, Q2 = _3 ? [E2, 4, 4] : [1, 1, 1], W2 = [{ type: 6, data: n2 }, { type: 6, data: o3 }, { type: 6, data: i3 }, { type: 6, data: [t2.pads[0], t2.pads[1]] }, { type: 6, data: t2.strides }, { type: 6, data: t2.dilations }];
     qe(t2, W2), W2.push(...N(e2[0].dims, e2[1].dims));
     let Z2 = ["rank", "rank"];
     a2 && (W2.push(...N(e2[2].dims)), Z2.push("rank")), W2.push(...N(r2));
@@ -43742,10 +43742,10 @@ var Nu = U(() => {
         //  dilation : vec2<i32>, dimAOuter : i32, dimBOuter : i32, dimInner : i32 };
         ${H2.registerUniforms(j2).declareVariables(...re2, C2)}
         ${ue}
-        ${pf(c3, D2, L2, q3, a2, t2, Q2[0], Q2[1], Q2[2], X2)}
+        ${pf(c3, D2, L3, q3, a2, t2, Q2[0], Q2[1], Q2[2], X2)}
         ${_3 ? mo(x2, v3, X2, void 0, !c3, O2) : fo(x2, v3, X2, void 0, !c3, O2, false, void 0, u3)}`;
     };
-    return { name: "Conv2DMatMul", shaderCache: { hint: `${t2.cacheKey};${E2};${_3};${D2};${L2};${q3};${I2};${z2};${O2}`, inputDependencies: Z2 }, getRunData: () => ({ outputs: [{ dims: d3 ? d3(r2) : r2, dataType: e2[0].dataType }], dispatchGroup: { x: T2[0], y: T2[1], z: T2[2] }, programUniforms: W2 }), getShaderSource: we };
+    return { name: "Conv2DMatMul", shaderCache: { hint: `${t2.cacheKey};${E2};${_3};${D2};${L3};${q3};${I2};${z2};${O2}`, inputDependencies: Z2 }, getRunData: () => ({ outputs: [{ dims: d3 ? d3(r2) : r2, dataType: e2[0].dataType }], dispatchGroup: { x: T2[0], y: T2[1], z: T2[2] }, programUniforms: W2 }), getShaderSource: we };
   };
 });
 var mf;
@@ -43798,8 +43798,8 @@ var Hu = U(() => {
     if (a2 === "channelsLast") [u3, d3, c3, p3, m3] = e2;
     else if (a2 === "channelsFirst") [u3, m3, d3, c3, p3] = e2;
     else throw new Error(`Unknown dataFormat ${a2}`);
-    let [f3, , b3, g3, _3] = t2, [S2, $4, v3] = Vu(r2), [x2, T2, E2] = Vu(n2), I2 = Jr(b3, x2), z2 = Jr(g3, T2), O2 = Jr(_3, E2), { padInfo: D2, outDepth: L2, outHeight: q3, outWidth: Q2 } = hf(o3, d3, c3, p3, S2, $4, v3, I2, z2, O2), W2 = i3 ? f3 * m3 : f3, Z2 = [0, 0, 0, 0, 0];
-    return a2 === "channelsFirst" ? Z2 = [u3, W2, L2, q3, Q2] : a2 === "channelsLast" && (Z2 = [u3, L2, q3, Q2, W2]), { batchSize: u3, dataFormat: a2, inDepth: d3, inHeight: c3, inWidth: p3, inChannels: m3, outDepth: L2, outHeight: q3, outWidth: Q2, outChannels: W2, padInfo: D2, strideDepth: S2, strideHeight: $4, strideWidth: v3, filterDepth: b3, filterHeight: g3, filterWidth: _3, effectiveFilterDepth: I2, effectiveFilterHeight: z2, effectiveFilterWidth: O2, dilationDepth: x2, dilationHeight: T2, dilationWidth: E2, inShape: e2, outShape: Z2, filterShape: t2 };
+    let [f3, , b3, g3, _3] = t2, [S2, $4, v3] = Vu(r2), [x2, T2, E2] = Vu(n2), I2 = Jr(b3, x2), z2 = Jr(g3, T2), O2 = Jr(_3, E2), { padInfo: D2, outDepth: L3, outHeight: q3, outWidth: Q2 } = hf(o3, d3, c3, p3, S2, $4, v3, I2, z2, O2), W2 = i3 ? f3 * m3 : f3, Z2 = [0, 0, 0, 0, 0];
+    return a2 === "channelsFirst" ? Z2 = [u3, W2, L3, q3, Q2] : a2 === "channelsLast" && (Z2 = [u3, L3, q3, Q2, W2]), { batchSize: u3, dataFormat: a2, inDepth: d3, inHeight: c3, inWidth: p3, inChannels: m3, outDepth: L3, outHeight: q3, outWidth: Q2, outChannels: W2, padInfo: D2, strideDepth: S2, strideHeight: $4, strideWidth: v3, filterDepth: b3, filterHeight: g3, filterWidth: _3, effectiveFilterDepth: I2, effectiveFilterHeight: z2, effectiveFilterWidth: O2, dilationDepth: x2, dilationHeight: T2, dilationWidth: E2, inShape: e2, outShape: Z2, filterShape: t2 };
   }, Gu = (e2, t2, r2, n2, o3, i3) => {
     let a2 = i3 === "channelsLast", u3 = a2 ? e2[0].dims[3] : e2[0].dims[1], d3 = false, c3 = [64, 1, 1], p3 = { x: r2.map((v3, x2) => x2) }, m3 = [Math.ceil(mf(p3.x.map((v3) => r2[v3])) / c3[0]), 1, 1];
     se("verbose", () => `[conv3d_naive_webgpu] dispatch = ${m3}`);
@@ -43810,17 +43810,17 @@ var Hu = U(() => {
     let $4 = (v3) => {
       let x2 = [{ name: "output_size", type: "u32" }, { name: "filter_dims", type: "u32", length: n2.length }, { name: "pads", type: "u32", length: o3.length }, { name: "strides", type: "u32", length: t2.strides.length }, { name: "dilations", type: "u32", length: t2.dilations.length }];
       je(t2, x2);
-      let T2 = d3 ? 4 : 1, E2 = be(e2[0].dataType), I2 = P("x", e2[0].dataType, e2[0].dims.length, f3 === 3 ? 1 : f3), z2 = P("W", e2[1].dataType, e2[1].dims.length, T2), O2 = [I2, z2], D2 = M("result", e2[0].dataType, r2.length, T2), L2 = "";
+      let T2 = d3 ? 4 : 1, E2 = be(e2[0].dataType), I2 = P("x", e2[0].dataType, e2[0].dims.length, f3 === 3 ? 1 : f3), z2 = P("W", e2[1].dataType, e2[1].dims.length, T2), O2 = [I2, z2], D2 = M("result", e2[0].dataType, r2.length, T2), L3 = "";
       if (S2) {
         let W2 = P("bias", e2[2].dataType, e2[2].dims.length, T2);
-        O2.push(W2), L2 += `
+        O2.push(W2), L3 += `
         fn getBiasByOutputCoords(coords : array<u32, 5>) -> ${d3 ? `vec4<${E2}>` : E2} {
           return bias[${a2 ? F("coords", 4, 5) : F("coords", 1, 5)}${d3 ? "/ 4" : ""}];
         }`;
       }
       let q3 = Ie(f3, E2), Q2 = Fe(t2, q3, E2);
       return `
-            ${L2}
+            ${L3}
             fn getX(d0 : u32, d1 : u32, d2 : u32, d3 : u32, d4 : u32) -> f32 {
               let aIndices = array<u32, 5>(d0, d1, d2, d3, d4);
               return ${I2.getByIndices("aIndices")};
@@ -44128,18 +44128,18 @@ var Zu = U(() => {
     }
     let a2 = t2.length === 3, u3 = t2[0].dims[o3 ? 1 : 2], d3 = t2[0].dims[o3 ? 2 : 3], c3 = t2[0].dims[o3 ? 3 : 1], p3 = t2[1].dims[2], m3 = t2[1].dims[3], f3 = i3[o3 ? 1 : 2], b3 = i3[o3 ? 2 : 3], g3 = i3[o3 ? 3 : 1], _3 = o3 && p3 === u3 && m3 === d3 && r2.pads[0] === 0 && r2.pads[1] === 0;
     if (_3 || p3 === 1 && m3 === 1 && r2.dilations[0] === 1 && r2.dilations[1] === 1 && r2.strides[0] === 1 && r2.strides[1] === 1 && r2.pads[0] === 0 && r2.pads[1] === 0) {
-      let I2 = i3[0], z2, O2, D2, L2 = [];
+      let I2 = i3[0], z2, O2, D2, L3 = [];
       if (o3) {
         let W2 = e2.kernelCustomData.wT ?? e2.compute(Ee(t2[1], ho), { inputs: [1], outputs: [r2.wIsConst ? -2 : -1] })[0];
         if (r2.wIsConst && !e2.kernelCustomData.wT && (e2.kernelCustomData.wT = W2), _3) {
           let Z2 = u3 * d3 * c3;
           z2 = t2[0].reshape([1, I2, Z2]), O2 = W2.reshape([1, Z2, g3]), D2 = [1, I2, g3];
         } else z2 = t2[0].reshape([I2, u3 * d3, c3]), O2 = W2.reshape([1, c3, g3]), D2 = [I2, f3 * b3, g3];
-        L2.push(z2), L2.push(O2);
-      } else z2 = t2[0].reshape([I2, c3, u3 * d3]), O2 = t2[1].reshape([1, g3, c3]), D2 = [I2, g3, f3 * b3], L2.push(O2), L2.push(z2);
-      a2 && L2.push(t2[2]);
-      let q3 = D2[2], Q2 = L2[0].dims[L2[0].dims.length - 1];
-      q3 < 8 && Q2 < 8 ? e2.compute(Qr(L2, r2, i3, D2, o3, n2), { inputs: L2 }) : e2.compute(Jt(L2, r2, i3, D2, o3, n2), { inputs: L2 });
+        L3.push(z2), L3.push(O2);
+      } else z2 = t2[0].reshape([I2, c3, u3 * d3]), O2 = t2[1].reshape([1, g3, c3]), D2 = [I2, g3, f3 * b3], L3.push(O2), L3.push(z2);
+      a2 && L3.push(t2[2]);
+      let q3 = D2[2], Q2 = L3[0].dims[L3[0].dims.length - 1];
+      q3 < 8 && Q2 < 8 ? e2.compute(Qr(L3, r2, i3, D2, o3, n2), { inputs: L3 }) : e2.compute(Jt(L3, r2, i3, D2, o3, n2), { inputs: L3 });
       return;
     }
     let S2 = true, $4 = e2.kernelCustomData.wT ?? e2.compute(Ee(t2[1], ho), { inputs: [1], outputs: [r2.wIsConst ? -2 : -1] })[0];
@@ -44177,7 +44177,7 @@ var Yu = U(() => {
     se("verbose", () => `[conv2d_backprop_webgpu] dispatch = ${$4}`);
     let v3 = ["rank", "rank"], x2 = [t2.strides[0], t2.strides[1]], T2 = [t2.kernelShape[i3 ? 1 : 2], t2.kernelShape[i3 ? 2 : 3]], E2 = [t2.dilations[0], t2.dilations[1]], I2 = [T2[0] + (t2.dilations[0] <= 1 ? 0 : (t2.kernelShape[i3 ? 1 : 2] - 1) * (t2.dilations[0] - 1)), T2[1] + (t2.dilations[1] <= 1 ? 0 : (t2.kernelShape[i3 ? 2 : 3] - 1) * (t2.dilations[1] - 1))], z2 = [I2[0] - 1 - Math.floor((t2.pads[0] + t2.pads[2]) / 2), I2[1] - 1 - Math.floor((t2.pads[1] + t2.pads[3]) / 2)], O2 = [{ type: 12, data: S2 }, { type: 12, data: x2 }, { type: 12, data: T2 }, { type: 12, data: E2 }, { type: 12, data: I2 }, { type: 6, data: z2 }, { type: 12, data: f3 }, { type: 12, data: d3 }, { type: 12, data: c3 }, ...N(e2[0].dims, e2[1].dims)];
     n2 && (O2.push(...N(e2[2].dims)), v3.push("rank")), O2.push(...N(o3));
-    let D2 = (L2) => {
+    let D2 = (L3) => {
       let q3 = [{ name: "output_size", type: "u32" }, { name: "strides", type: "u32", length: x2.length }, { name: "filter_dims", type: "u32", length: T2.length }, { name: "dilations", type: "u32", length: T2.length }, { name: "effective_filter_dims", type: "u32", length: I2.length }, { name: "pads", type: "i32", length: z2.length }, { name: "input_channels_per_group_int", type: "u32" }, { name: "input_channels_per_group", type: "u32" }, { name: "output_channels_per_group", type: "u32" }], Q2 = be(e2[0].dataType), W2 = i3 ? 1 : 2, Z2 = i3 ? 2 : 3, we = i3 ? 3 : 1, H2 = P("W", e2[1].dataType, e2[1].dims.length, _3), j2 = P("Dy", e2[0].dataType, e2[0].dims.length, p3), te3 = [j2, H2];
       n2 && te3.push(P("bias", e2[2].dataType, [o3[we]].length, g3));
       let X2 = M("result", e2[0].dataType, o3.length, g3), ue = () => {
@@ -44285,9 +44285,9 @@ var Yu = U(() => {
             ${X2.setByOffset("global_idx", "value")};
           `;
       return `
-    ${L2.registerUniforms(q3).declareVariables(...te3, X2)}
-      ${L2.mainStart()}
-      ${L2.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")};
+    ${L3.registerUniforms(q3).declareVariables(...te3, X2)}
+      ${L3.mainStart()}
+      ${L3.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")};
     ${ye}}`;
     };
     return { name: "ConvTranspose2D", shaderCache: { hint: `${t2.cacheKey};${p3}${_3}${g3}${m3}${b3}`, inputDependencies: v3 }, getRunData: () => ({ dispatchGroup: { x: $4[0], y: $4[1], z: $4[2] }, outputs: [{ dims: r2 ? r2(o3) : o3, dataType: e2[0].dataType }], programUniforms: O2 }), getShaderSource: D2 };
@@ -44551,9 +44551,9 @@ var md = U(() => {
           let z2 = r2.rhs.symbolToIndices.get(I2)?.[0];
           z2 !== void 0 && r2.lhs.forEach((O2, D2) => {
             if (E2.inputIndices.includes(D2)) {
-              let L2 = O2.symbolToIndices.get(I2);
-              if (L2 === void 0) throw new Error("Invalid symbol error");
-              L2.forEach((q3) => {
+              let L3 = O2.symbolToIndices.get(I2);
+              if (L3 === void 0) throw new Error("Invalid symbol error");
+              L3.forEach((q3) => {
                 m3.push(`${i3[D2].indicesSet(`input${D2}Indices`, q3, u3.indicesGet("outputIndices", z2))}`);
               });
             }
@@ -44562,8 +44562,8 @@ var md = U(() => {
           if (E2.inputIndices.includes(O2)) {
             let D2 = z2.symbolToIndices.get(I2);
             if (D2 === void 0) throw new Error("Invalid symbol error");
-            D2.forEach((L2) => {
-              _3.push(`${i3[O2].indicesSet(`input${O2}Indices`, L2, `${I2}`)}`);
+            D2.forEach((L3) => {
+              _3.push(`${i3[O2].indicesSet(`input${O2}Indices`, L3, `${I2}`)}`);
             }), v3.push(`prod *= ${i3[O2].getByIndices(`input${O2}Indices`)};`);
           }
         }), S2.push(`for(var ${I2}: u32 = 0; ${I2} < uniforms.${ld(I2)}; ${I2}++) {`), $4.push("}");
@@ -44947,9 +44947,9 @@ var Od = U(() => {
       e2.length === 3 && (z2 = P("c", e2[2].dataType, e2[2].dims.length), O2.push(z2));
       let D2 = M("output", e2[0].dataType, u3.length);
       O2.push(D2);
-      let L2 = [{ name: "output_size", type: "u32" }, { name: "M", type: "u32" }, { name: "N", type: "u32" }, { name: "K", type: "u32" }, { name: "alpha", type: "f32" }, { name: "beta", type: "f32" }];
+      let L3 = [{ name: "output_size", type: "u32" }, { name: "M", type: "u32" }, { name: "N", type: "u32" }, { name: "K", type: "u32" }, { name: "alpha", type: "f32" }, { name: "beta", type: "f32" }];
       return `
-  ${$4.registerUniforms(L2).declareVariables(...O2)}
+  ${$4.registerUniforms(L3).declareVariables(...O2)}
 
   ${$4.mainStart()}
     ${$4.guardAgainstOutOfBoundsWorkgroupSizes("uniforms.output_size")}
@@ -45037,7 +45037,7 @@ var Od = U(() => {
         tile_b[local_id.y][local_id.x] = ${x2.type.value}(0);
       }
       `, O2 = "value += tile_a[local_id.y][k] * tile_b[k][local_id.x];");
-      let L2 = t2.alpha === 1 ? "" : "value *= uniforms.alpha;";
+      let L3 = t2.alpha === 1 ? "" : "value *= uniforms.alpha;";
       return `
   ${$4.registerUniforms(z2).declareVariables(...E2)}
   var<workgroup> tile_a: array<array<${v3.type.storage}, ${d3}>, ${d3}>;
@@ -45059,7 +45059,7 @@ var Od = U(() => {
       workgroupBarrier();
     }
 
-    ${L2}
+    ${L3}
     let m = tile_row_start + local_id.y;
     let n = tile_col_start + local_id.x;
     ${T2 != null ? `let cOffset = ${T2.broadcastedIndicesToOffset("vec2(m, n)", I2)}; value += ${I2.type.value}(uniforms.beta) * ${T2.getByOffset("cOffset")};` : ""}
@@ -45638,8 +45638,8 @@ var Fd = U(() => {
     if (t2.doRotary) {
       let T2 = e2.compute(lh(r2.batchSize, r2.sequenceLength, d3, c3), { inputs: [d3, c3], outputs: [-1] })[0], E2 = e2.inputs[7], I2 = e2.inputs[8], z2 = J({ interleaved: t2.rotaryInterleaved !== 0, numHeads: r2.numHeads, rotaryEmbeddingDim: 0, scale: t2.scale }), O2 = [f3, T2, E2, I2], D2 = [-1];
       _3 = e2.compute(tn(O2, z2), { inputs: O2, outputs: D2 })[0], O2.splice(0, 1, b3);
-      let L2 = J({ interleaved: t2.rotaryInterleaved !== 0, numHeads: r2.kvNumHeads, rotaryEmbeddingDim: 0, scale: t2.scale });
-      S2 = e2.compute(tn(O2, L2), { inputs: O2, outputs: D2 })[0];
+      let L3 = J({ interleaved: t2.rotaryInterleaved !== 0, numHeads: r2.kvNumHeads, rotaryEmbeddingDim: 0, scale: t2.scale });
+      S2 = e2.compute(tn(O2, L3), { inputs: O2, outputs: D2 })[0];
     }
     let $4 = er(e2, r2.batchSize, r2.numHeads, r2.sequenceLength, r2.headSize, t2.doRotary ? _3 : f3, void 0, 0), v3 = Gd(e2, t2.doRotary ? S2 : b3, r2), x2 = Gd(e2, g3, r2);
     Rt(e2, $4, v3, x2, void 0, void 0, a2, u3, void 0, r2, d3, c3);
@@ -45864,7 +45864,7 @@ var tl = U(() => {
     let I2 = [d3, o3, a2 / g3];
     x2.push(...N(I2));
     let z2 = (O2) => {
-      let D2 = T2.length, L2 = P("a", e2[0].dataType, D2, f3), q3 = P("b", 12, E2.length, b3), Q2 = P("scales", e2[2].dataType, e2[2].dims.length), W2 = [L2, q3, Q2], Z2 = e2.length === 4 ? P("zero_points", 12, e2[3].dims.length) : void 0;
+      let D2 = T2.length, L3 = P("a", e2[0].dataType, D2, f3), q3 = P("b", 12, E2.length, b3), Q2 = P("scales", e2[2].dataType, e2[2].dims.length), W2 = [L3, q3, Q2], Z2 = e2.length === 4 ? P("zero_points", 12, e2[3].dims.length) : void 0;
       Z2 && W2.push(Z2);
       let we = I2.length, H2 = M("output", e2[0].dataType, we, g3), j2 = be(e2[0].dataType), te3 = (() => {
         switch (f3) {
@@ -45880,10 +45880,10 @@ var tl = U(() => {
       })(), X2 = () => {
         let ye = `
           // reuse a data
-            var input_offset = ${L2.indicesToOffset(`${L2.type.indices}(batch, row, word_offset)`)};
+            var input_offset = ${L3.indicesToOffset(`${L3.type.indices}(batch, row, word_offset)`)};
             var a_data: ${te3};
             for (var j: u32 = 0; j < ${8 / f3}; j++) {
-              a_data[j] = ${L2.getByOffset("input_offset")};
+              a_data[j] = ${L3.getByOffset("input_offset")};
               input_offset++;
             }
           `;
@@ -45975,7 +45975,7 @@ var tl = U(() => {
     O2.splice(-1, 1, p3 / b3), I2.push(...N(z2)), I2.push(...N(O2)), I2.push(...N(e2[2].dims)), e2.length === 4 && I2.push(...N(k.convertShape(e2[3].dims)));
     let D2 = [d3, o3, a2];
     I2.push(...N(D2));
-    let L2 = (q3) => {
+    let L3 = (q3) => {
       let Q2 = z2.length, W2 = P("a", e2[0].dataType, Q2, f3), Z2 = P("b", 12, O2.length, b3), we = P("scales", e2[2].dataType, e2[2].dims.length), H2 = [W2, Z2, we], j2 = e2.length === 4 ? P("zero_points", 12, e2[3].dims.length) : void 0;
       j2 && H2.push(j2);
       let te3 = D2.length, X2 = M("output", e2[0].dataType, te3), ue = be(e2[0].dataType), he2 = () => {
@@ -46066,7 +46066,7 @@ var tl = U(() => {
           }
         }`;
     };
-    return { name: "BlockwiseMatMulNBits32", shaderCache: { hint: `${t2.blockSize};${f3};${b3};${$4};${S2}`, inputDependencies: Array(e2.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: g3, dataType: m3 }], dispatchGroup: { x: E2 }, programUniforms: I2 }), getShaderSource: L2 };
+    return { name: "BlockwiseMatMulNBits32", shaderCache: { hint: `${t2.blockSize};${f3};${b3};${$4};${S2}`, inputDependencies: Array(e2.length).fill("rank") }, getRunData: () => ({ outputs: [{ dims: g3, dataType: m3 }], dispatchGroup: { x: E2 }, programUniforms: I2 }), getShaderSource: L3 };
   }, Jd = (e2, t2) => {
     gh(e2.inputs, t2), t2.blockSize === 32 && e2.adapterInfo.isVendor("intel") && e2.adapterInfo.isArchitecture("gen-12lp") ? e2.compute(yh(e2.inputs, t2)) : e2.compute(bh(e2.inputs, t2));
   }, el = (e2) => J(e2);
@@ -46447,7 +46447,7 @@ var xl = U(() => {
     E2 && z2.push(E2);
     let O2 = [c3, p3];
     m3 && O2.push(f3);
-    let D2 = [{ type: 12, data: u3 / $4 }, { type: 12, data: r2 }, { type: 12, data: t2.blockSize }, ...N(...O2, i3)], L2 = (q3) => {
+    let D2 = [{ type: 12, data: u3 / $4 }, { type: 12, data: r2 }, { type: 12, data: t2.blockSize }, ...N(...O2, i3)], L3 = (q3) => {
       let Q2 = [{ name: "output_size", type: "u32" }, { name: "axis", type: "u32" }, { name: "block_size", type: "u32" }];
       return `
       ${q3.registerUniforms(Q2).declareVariables(...z2, I2)}
@@ -46489,7 +46489,7 @@ var xl = U(() => {
       ${I2.setByOffset("global_idx", `${I2.type.value}(x_value - zero_point_value) * scale_value`)};
       }`;
     };
-    return { name: "DequantizeLinear", shaderCache: { hint: t2.cacheKey, inputDependencies: E2 ? ["rank", "rank", "rank"] : ["rank", "rank"] }, getShaderSource: L2, getRunData: () => ({ outputs: [{ dims: i3, dataType: a2 }], dispatchGroup: { x: Math.ceil(u3 / $4 / 64), y: 1, z: 1 }, programUniforms: D2 }) };
+    return { name: "DequantizeLinear", shaderCache: { hint: t2.cacheKey, inputDependencies: E2 ? ["rank", "rank", "rank"] : ["rank", "rank"] }, getShaderSource: L3, getRunData: () => ({ outputs: [{ dims: i3, dataType: a2 }], dispatchGroup: { x: Math.ceil(u3 / $4 / 64), y: 1, z: 1 }, programUniforms: D2 }) };
   }, vl = (e2, t2) => {
     kh(e2.inputs, t2), e2.compute(Ph(e2.inputs, t2));
   }, $l = (e2) => J({ axis: e2.axis, blockSize: e2.blockSize });
@@ -47737,20 +47737,20 @@ var ec = U(() => {
         p3.forEach((O2) => {
           let D2 = typeof O2.data == "number" ? [O2.data] : O2.data;
           if (D2.length === 0) return;
-          let L2 = O2.type === 10 ? 2 : 4, q3, Q2;
-          O2.type === 10 ? (Q2 = D2.length > 4 ? 16 : D2.length > 2 ? 8 : D2.length * L2, q3 = D2.length > 4 ? 16 : L2 * D2.length) : (Q2 = D2.length <= 2 ? D2.length * L2 : 16, q3 = 16), x2 = Math.ceil(x2 / Q2) * Q2, T2.push(x2);
+          let L3 = O2.type === 10 ? 2 : 4, q3, Q2;
+          O2.type === 10 ? (Q2 = D2.length > 4 ? 16 : D2.length > 2 ? 8 : D2.length * L3, q3 = D2.length > 4 ? 16 : L3 * D2.length) : (Q2 = D2.length <= 2 ? D2.length * L3 : 16, q3 = 16), x2 = Math.ceil(x2 / Q2) * Q2, T2.push(x2);
           let W2 = O2.type === 10 ? 8 : 4;
-          x2 += D2.length > 4 ? Math.ceil(D2.length / W2) * q3 : D2.length * L2;
+          x2 += D2.length > 4 ? Math.ceil(D2.length / W2) * q3 : D2.length * L3;
         });
         let E2 = 16;
         x2 = Math.ceil(x2 / E2) * E2;
         let I2 = new ArrayBuffer(x2);
         p3.forEach((O2, D2) => {
-          let L2 = T2[D2], q3 = typeof O2.data == "number" ? [O2.data] : O2.data;
-          if (O2.type === 6) new Int32Array(I2, L2, q3.length).set(q3);
-          else if (O2.type === 12) new Uint32Array(I2, L2, q3.length).set(q3);
-          else if (O2.type === 10) new Uint16Array(I2, L2, q3.length).set(q3);
-          else if (O2.type === 1) new Float32Array(I2, L2, q3.length).set(q3);
+          let L3 = T2[D2], q3 = typeof O2.data == "number" ? [O2.data] : O2.data;
+          if (O2.type === 6) new Int32Array(I2, L3, q3.length).set(q3);
+          else if (O2.type === 12) new Uint32Array(I2, L3, q3.length).set(q3);
+          else if (O2.type === 10) new Uint16Array(I2, L3, q3.length).set(q3);
+          else if (O2.type === 1) new Float32Array(I2, L3, q3.length).set(q3);
           else throw new Error(`Unsupported uniform type: ${Ye(O2.type)}`);
         });
         let z2 = this.gpuDataManager.create(x2, GPUBufferUsage.COPY_DST | GPUBufferUsage.UNIFORM);
@@ -48084,8 +48084,8 @@ var Vn = U(() => {
       }
       for (let T2 of t2?.executionProviders ?? []) if ((typeof T2 == "string" ? T2 : T2.name) === "webnn") {
         if (o3.shouldTransferToMLTensor = false, typeof T2 != "string") {
-          let I2 = T2, z2 = I2?.context, O2 = I2?.gpuDevice, D2 = I2?.deviceType, L2 = I2?.powerPreference;
-          z2 ? o3.currentContext = z2 : O2 ? o3.currentContext = await o3.webnnCreateMLContext(O2) : o3.currentContext = await o3.webnnCreateMLContext({ deviceType: D2, powerPreference: L2 });
+          let I2 = T2, z2 = I2?.context, O2 = I2?.gpuDevice, D2 = I2?.deviceType, L3 = I2?.powerPreference;
+          z2 ? o3.currentContext = z2 : O2 ? o3.currentContext = await o3.webnnCreateMLContext(O2) : o3.currentContext = await o3.webnnCreateMLContext({ deviceType: D2, powerPreference: L3 });
         } else o3.currentContext = await o3.webnnCreateMLContext();
         break;
       }
@@ -48181,13 +48181,13 @@ var Vn = U(() => {
   }, Tr = async (e2, t2, r2, n2, o3, i3) => {
     let a2 = fe(), u3 = a2.PTR_SIZE, d3 = At.get(e2);
     if (!d3) throw new Error(`cannot run inference. invalid session id: ${e2}`);
-    let c3 = d3[0], p3 = d3[1], m3 = d3[2], f3 = d3[3], b3 = d3[4], g3 = d3[5], _3 = t2.length, S2 = n2.length, $4 = 0, v3 = [], x2 = [], T2 = [], E2 = [], I2 = a2.stackSave(), z2 = a2.stackAlloc(_3 * u3), O2 = a2.stackAlloc(_3 * u3), D2 = a2.stackAlloc(S2 * u3), L2 = a2.stackAlloc(S2 * u3);
+    let c3 = d3[0], p3 = d3[1], m3 = d3[2], f3 = d3[3], b3 = d3[4], g3 = d3[5], _3 = t2.length, S2 = n2.length, $4 = 0, v3 = [], x2 = [], T2 = [], E2 = [], I2 = a2.stackSave(), z2 = a2.stackAlloc(_3 * u3), O2 = a2.stackAlloc(_3 * u3), D2 = a2.stackAlloc(S2 * u3), L3 = a2.stackAlloc(S2 * u3);
     try {
       [$4, v3] = Da(i3);
       for (let W2 = 0; W2 < _3; W2++) await oc(r2[W2], x2, E2, e2, p3[t2[W2]], t2[W2], b3);
       for (let W2 = 0; W2 < S2; W2++) await oc(o3[W2], T2, E2, e2, m3[n2[W2]], _3 + n2[W2], b3);
       for (let W2 = 0; W2 < _3; W2++) a2.setValue(z2 + W2 * u3, x2[W2], "*"), a2.setValue(O2 + W2 * u3, p3[t2[W2]], "*");
-      for (let W2 = 0; W2 < S2; W2++) a2.setValue(D2 + W2 * u3, T2[W2], "*"), a2.setValue(L2 + W2 * u3, m3[n2[W2]], "*");
+      for (let W2 = 0; W2 < S2; W2++) a2.setValue(D2 + W2 * u3, T2[W2], "*"), a2.setValue(L3 + W2 * u3, m3[n2[W2]], "*");
       if (f3 && !g3) {
         let { handle: W2, outputPreferredLocations: Z2, outputPreferredLocationsEncoded: we } = f3;
         if (p3.length !== _3) throw new Error(`input count from feeds (${_3}) is expected to be always equal to model's input count (${p3.length}).`);
@@ -48203,7 +48203,7 @@ var Vn = U(() => {
       }
       a2.jsepOnRunStart?.(c3), a2.webnnOnRunStart?.(c3);
       let q3;
-      f3 ? q3 = await a2._OrtRunWithBinding(c3, f3.handle, S2, D2, $4) : q3 = await a2._OrtRun(c3, O2, z2, _3, L2, S2, D2, $4), q3 !== 0 && pe("failed to call OrtRun().");
+      f3 ? q3 = await a2._OrtRunWithBinding(c3, f3.handle, S2, D2, $4) : q3 = await a2._OrtRun(c3, O2, z2, _3, L3, S2, D2, $4), q3 !== 0 && pe("failed to call OrtRun().");
       let Q2 = [];
       for (let W2 = 0; W2 < S2; W2++) {
         let Z2 = Number(a2.getValue(D2 + W2 * u3, "*"));
@@ -85349,9 +85349,9 @@ var b = { Memory: function(A3) {
       f3[2] = A5;
     }
     return function(A5) {
-      var g4 = A5.a, r3 = g4.a.buffer, a3 = new Int8Array(r3), I3 = new Int16Array(r3), f4 = new Int32Array(r3), i4 = new Uint8Array(r3), B2 = new Uint16Array(r3), c3 = new Uint32Array(r3), Q2 = new Float64Array(r3), G3 = Math.imul, w3 = Math.fround, E2 = Math.abs, D2 = Math.clz32, u3 = Math.min, l2 = Math.floor, x2 = Math.ceil, d3 = g4.b, m3 = g4.c, M4 = g4.d, v3 = g4.e, h3 = g4.f, p3 = g4.g, Y2 = g4.h, H2 = g4.i, N3 = g4.j, P3 = g4.k, F3 = g4.l, y3 = g4.m, z2 = g4.n, O2 = g4.o, Z2 = g4.p, K2 = g4.q, W2 = g4.r, X2 = g4.s, L2 = g4.t, T2 = g4.u, V2 = 294656, J3 = 0, R2 = 0, U3 = 0;
+      var g4 = A5.a, r3 = g4.a.buffer, a3 = new Int8Array(r3), I3 = new Int16Array(r3), f4 = new Int32Array(r3), i4 = new Uint8Array(r3), B2 = new Uint16Array(r3), c3 = new Uint32Array(r3), Q2 = new Float64Array(r3), G3 = Math.imul, w3 = Math.fround, E2 = Math.abs, D2 = Math.clz32, u3 = Math.min, l2 = Math.floor, x2 = Math.ceil, d3 = g4.b, m3 = g4.c, M4 = g4.d, v3 = g4.e, h3 = g4.f, p3 = g4.g, Y2 = g4.h, H2 = g4.i, N3 = g4.j, P3 = g4.k, F3 = g4.l, y3 = g4.m, z2 = g4.n, O2 = g4.o, Z2 = g4.p, K2 = g4.q, W2 = g4.r, X2 = g4.s, L3 = g4.t, T2 = g4.u, V2 = 294656, J3 = 0, R2 = 0, U3 = 0;
       function j2(A6) {
-        var e4, g5 = 0, r4 = 0, C3 = 0, k5 = 0, o4 = 0, w4 = 0, D3 = 0, u4 = 0, l3 = 0, x3 = 0, d4 = 0, m4 = 0, M5 = 0, v4 = 0, h4 = 0, p4 = 0, Y3 = 0, H3 = 0, N4 = 0, P4 = 0, F4 = 0, y4 = 0, z3 = 0, O3 = 0, Z3 = 0, K3 = 0, W3 = 0, X3 = 0, L3 = 0, T3 = 0, J4 = 0, R3 = 0, U4 = 0, j3 = 0, q4 = 0, _4 = 0, eA3 = 0, gA3 = 0, rA3 = 0, iA3 = 0, sA3 = 0, kA3 = 0, oA3 = 0, BA3 = 0, cA3 = 0, QA3 = 0, GA3 = 0, wA3 = 0, EA3 = 0, DA3 = 0, uA3 = 0, lA3 = 0, xA3 = 0;
+        var e4, g5 = 0, r4 = 0, C3 = 0, k5 = 0, o4 = 0, w4 = 0, D3 = 0, u4 = 0, l3 = 0, x3 = 0, d4 = 0, m4 = 0, M5 = 0, v4 = 0, h4 = 0, p4 = 0, Y3 = 0, H3 = 0, N4 = 0, P4 = 0, F4 = 0, y4 = 0, z3 = 0, O3 = 0, Z3 = 0, K3 = 0, W3 = 0, X3 = 0, L4 = 0, T3 = 0, J4 = 0, R3 = 0, U4 = 0, j3 = 0, q4 = 0, _4 = 0, eA3 = 0, gA3 = 0, rA3 = 0, iA3 = 0, sA3 = 0, kA3 = 0, oA3 = 0, BA3 = 0, cA3 = 0, QA3 = 0, GA3 = 0, wA3 = 0, EA3 = 0, DA3 = 0, uA3 = 0, lA3 = 0, xA3 = 0;
         if (V2 = e4 = V2 - 16 | 0, 2 != (0 | A6)) if (A6 = f4[33283], f4[A6 >> 2] != f4[A6 + 4 >> 2]) {
           if (qr2(f4[f4[32972] + 60 >> 2]), v4 = f4[47192], iA3 = e4 + 12 | 0, cA3 = e4 + 8 | 0, V2 = D3 = V2 - 6832 | 0, f4[D3 + 6816 >> 2] = 0, f4[D3 + 6808 >> 2] = 32, f4[D3 + 6800 >> 2] = 0, v4) {
             f4[47351] = 0, f4[47350] = 0, f4[47352] = 0, a3[189076] = 0, A6 = f4[33284], f4[47353] = (0 | A6) > 0 ? A6 : 0, f4[47355] = f4[47354] + 1, ue(O3 = D3 + 5184 | 0, 0, 1600), eA3 = D3 + 6800 | 0, V2 = o4 = V2 - 2608 | 0, f4[o4 + 2156 >> 2] = 32, f4[o4 + 2148 >> 2] = 0, i4[134760] && (a3[190280] = 0, a3[134760] = 0), f4[v4 + 8216 >> 2] = 0, f4[v4 + 8220 >> 2] = 0, f4[v4 + 288 >> 2] = 0, f4[D3 + 780 >> 2] = 0, a3[189360] = 0;
@@ -85547,13 +85547,13 @@ var b = { Memory: function(A3) {
                                                       break k;
                                                     }
                                                     if (116 == f4[C3 + 4 >> 2]) {
-                                                      n2(+(L3 = H3 * +(0 | g5) / 12)), A6 = 0 | b3(1), b3(0);
+                                                      n2(+(L4 = H3 * +(0 | g5) / 12)), A6 = 0 | b3(1), b3(0);
                                                       B: {
                                                         if ((g5 = (A6 = A6 >>> 20 & 2047) - 969 | 0) >>> 0 >= 63) {
-                                                          if (H3 = L3 + 1, (0 | g5) < 0) break B;
-                                                          if (n2(+L3), g5 = 0 | b3(1), C3 = 0 | b3(0), !(A6 >>> 0 < 1033)) {
+                                                          if (H3 = L4 + 1, (0 | g5) < 0) break B;
+                                                          if (n2(+L4), g5 = 0 | b3(1), C3 = 0 | b3(0), !(A6 >>> 0 < 1033)) {
                                                             if (H3 = 0, !C3 & -1048576 == (0 | g5)) break B;
-                                                            if (H3 = L3 + 1, A6 >>> 0 >= 2047) break B;
+                                                            if (H3 = L4 + 1, A6 >>> 0 >= 2047) break B;
                                                             if ((0 | g5) > 0 | (0 | g5) >= 0) {
                                                               Q2[(A6 = V2 - 16 | 0) + 8 >> 3] = 3105036184601418e216, H3 = 3105036184601418e216 * Q2[A6 + 8 >> 3];
                                                               break B;
@@ -85565,7 +85565,7 @@ var b = { Memory: function(A3) {
                                                           }
                                                           u4 = A6, A6 = !(C3 << 1) & -2129002496 == (0 | (A6 = g5 << 1 | C3 >>> 31)) | A6 >>> 0 < 2165964800 ? u4 : 0;
                                                         }
-                                                        sA3 = (L3 = (H3 = L3 - ((gA3 = (H3 = Q2[14416]) + L3) - H3)) * H3) * L3 * (H3 * Q2[14421] + Q2[14420]), L3 *= H3 * Q2[14419] + Q2[14418], H3 *= Q2[14417], n2(+gA3), b3(1), u4 = 0 | b3(0), H3 = sA3 + (L3 + (H3 + Q2[(C3 = u4 << 4 & 2032) + 115376 >> 3])), P4 = f4[(C3 = C3 + 115384 | 0) >> 2], M5 = f4[C3 + 4 >> 2], C3 = (g5 = P4) + (P4 = 0) | 0, g5 = (u4 << 13) + M5 | 0, g5 = C3 >>> 0 < P4 >>> 0 ? g5 + 1 | 0 : g5, A6 ? (s3(0, 0 | C3), s3(1, 0 | g5), H3 = (L3 = +t2()) * H3 + L3) : -2147483648 & u4 ? (s3(0, 0 | C3), s3(1, g5 + 1071644672 | 0), (H3 = (gA3 = (L3 = +t2()) * H3) + L3) < 1 && (f4[(A6 = V2 - 16 | 0) + 8 >> 2] = 0, f4[A6 + 12 >> 2] = 1048576, Q2[A6 + 8 >> 3] = 22250738585072014e-324 * Q2[A6 + 8 >> 3], H3 = 0 == (H3 = (sA3 = H3 + 1) + (gA3 + (L3 - H3) + (H3 + (1 - sA3))) + -1) ? 0 : H3), H3 *= 22250738585072014e-324) : (s3(0, 0 | C3), s3(1, g5 + -1048576 | 0), H3 = (L3 = +t2()) * H3 + L3, H3 += H3);
+                                                        sA3 = (L4 = (H3 = L4 - ((gA3 = (H3 = Q2[14416]) + L4) - H3)) * H3) * L4 * (H3 * Q2[14421] + Q2[14420]), L4 *= H3 * Q2[14419] + Q2[14418], H3 *= Q2[14417], n2(+gA3), b3(1), u4 = 0 | b3(0), H3 = sA3 + (L4 + (H3 + Q2[(C3 = u4 << 4 & 2032) + 115376 >> 3])), P4 = f4[(C3 = C3 + 115384 | 0) >> 2], M5 = f4[C3 + 4 >> 2], C3 = (g5 = P4) + (P4 = 0) | 0, g5 = (u4 << 13) + M5 | 0, g5 = C3 >>> 0 < P4 >>> 0 ? g5 + 1 | 0 : g5, A6 ? (s3(0, 0 | C3), s3(1, 0 | g5), H3 = (L4 = +t2()) * H3 + L4) : -2147483648 & u4 ? (s3(0, 0 | C3), s3(1, g5 + 1071644672 | 0), (H3 = (gA3 = (L4 = +t2()) * H3) + L4) < 1 && (f4[(A6 = V2 - 16 | 0) + 8 >> 2] = 0, f4[A6 + 12 >> 2] = 1048576, Q2[A6 + 8 >> 3] = 22250738585072014e-324 * Q2[A6 + 8 >> 3], H3 = 0 == (H3 = (sA3 = H3 + 1) + (gA3 + (L4 - H3) + (H3 + (1 - sA3))) + -1) ? 0 : H3), H3 *= 22250738585072014e-324) : (s3(0, 0 | C3), s3(1, g5 + -1048576 | 0), H3 = (L4 = +t2()) * H3 + L4, H3 += H3);
                                                       }
                                                       if (E2(H3 *= 100) < 2147483648) {
                                                         g5 = ~~H3;
@@ -93469,7 +93469,7 @@ var b = { Memory: function(A3) {
         return V2 = C3 + 1856 | 0, I4;
       }
       function rA2(A6, e4, g5, r4, C3, I4, b4, s4) {
-        var t3, n3, k5 = 0, o4 = 0, B3 = 0, c4 = 0, Q3 = 0, w4 = 0, E3 = 0, D3 = 0, u4 = 0, l3 = 0, x3 = 0, d4 = 0, m4 = 0, M5 = 0, v4 = 0, h4 = 0, p4 = 0, Y3 = 0, H3 = 0, N4 = 0, P4 = 0, F4 = 0, y4 = 0, z3 = 0, O3 = 0, Z3 = 0, K3 = 0, W3 = 0, X3 = 0, L3 = 0, T3 = 0, J4 = 0, R3 = 0, U4 = 0, j3 = 0, S3 = 0, q4 = 0, _4 = 0, $5 = 0, AA3 = 0, eA3 = 0;
+        var t3, n3, k5 = 0, o4 = 0, B3 = 0, c4 = 0, Q3 = 0, w4 = 0, E3 = 0, D3 = 0, u4 = 0, l3 = 0, x3 = 0, d4 = 0, m4 = 0, M5 = 0, v4 = 0, h4 = 0, p4 = 0, Y3 = 0, H3 = 0, N4 = 0, P4 = 0, F4 = 0, y4 = 0, z3 = 0, O3 = 0, Z3 = 0, K3 = 0, W3 = 0, X3 = 0, L4 = 0, T3 = 0, J4 = 0, R3 = 0, U4 = 0, j3 = 0, S3 = 0, q4 = 0, _4 = 0, $5 = 0, AA3 = 0, eA3 = 0;
         V2 = t3 = V2 - 384 | 0, n3 = f4[e4 >> 2];
         A: {
           e: {
@@ -93483,7 +93483,7 @@ var b = { Memory: function(A3) {
                 f4[I4 >> 2] = 0, f4[e4 >> 2] = n3 + 1;
                 break A;
               }
-              P4 = 86135, X3 = 268435456 & b4, L3 = 134217728 & b4, T3 = 8388608 & b4, J4 = 16384 & b4, R3 = 8192 & b4, z3 = g5 - 1 | 0, O3 = r4 - g5 | 0, U4 = 2 & b4, j3 = 128 & b4, S3 = b4 >>> 31 | 0, q4 = -2147483648 & b4, Z3 = t3 + 96 | 1;
+              P4 = 86135, X3 = 268435456 & b4, L4 = 134217728 & b4, T3 = 8388608 & b4, J4 = 16384 & b4, R3 = 8192 & b4, z3 = g5 - 1 | 0, O3 = r4 - g5 | 0, U4 = 2 & b4, j3 = 128 & b4, S3 = b4 >>> 31 | 0, q4 = -2147483648 & b4, Z3 = t3 + 96 | 1;
               r: for (; ; ) for (f4[t3 + 268 >> 2] = 0, E3 = (B3 = f4[e4 >> 2]) + r4 | 0, v4 = -2, m4 = -6, g5 = C3, h4 = q4, Y3 = 0, F4 = 0, M5 = 1, k5 = 0, p4 = 0, N4 = 0; ; ) {
                 c4 = B3, D3 = k5;
                 C: {
@@ -93649,7 +93649,7 @@ var b = { Memory: function(A3) {
                                                         if (k5) break i;
                                                         o4 = f4[t3 + 268 >> 2];
                                                       }
-                                                      if (!L3) break a;
+                                                      if (!L4) break a;
                                                       if (32 == (0 | o4)) break i;
                                                       break a;
                                                     case 4:
@@ -96586,11 +96586,11 @@ var b = { Memory: function(A3) {
         return V2 = g5 + 48 | 0, a4;
       }
       function BA2() {
-        var A6 = 0, e4 = 0, g5 = 0, r4 = 0, C3 = 0, b4 = 0, s4 = 0, t3 = 0, n3 = 0, k5 = 0, o4 = 0, B3 = 0, w4 = 0, D3 = 0, u4 = 0, l3 = 0, x3 = 0, d4 = 0, m4 = 0, M5 = 0, v4 = 0, h4 = 0, p4 = 0, Y3 = 0, H3 = 0, N4 = 0, P4 = 0, F4 = 0, y4 = 0, z3 = 0, O3 = 0, Z3 = 0, K3 = 0, W3 = 0, X3 = 0, L3 = 0, T3 = 0, V3 = 0, J4 = 0, R3 = 0, j3 = 0, S3 = 0, q4 = 0, _4 = 0, $5 = 0, AA3 = 0;
+        var A6 = 0, e4 = 0, g5 = 0, r4 = 0, C3 = 0, b4 = 0, s4 = 0, t3 = 0, n3 = 0, k5 = 0, o4 = 0, B3 = 0, w4 = 0, D3 = 0, u4 = 0, l3 = 0, x3 = 0, d4 = 0, m4 = 0, M5 = 0, v4 = 0, h4 = 0, p4 = 0, Y3 = 0, H3 = 0, N4 = 0, P4 = 0, F4 = 0, y4 = 0, z3 = 0, O3 = 0, Z3 = 0, K3 = 0, W3 = 0, X3 = 0, L4 = 0, T3 = 0, V3 = 0, J4 = 0, R3 = 0, j3 = 0, S3 = 0, q4 = 0, _4 = 0, $5 = 0, AA3 = 0;
         f4[55925] = 0, A6 = f4[56772], f4[56772] = A6 + 1, g5 = f4[55961], w4 = f4[55922], u4 = Ig(39.89822670059037 * (e4 = +(0 | A6))), k5 = Ig(22.30530784048753 * e4), e4 = +(0 | w4) / 50 * (+(0 | g5) / 100) * (Ig(14.765485471872028 * e4) + (u4 + k5)) * 10, A6 = E2(e4) < 2147483648 ? ~~e4 : -2147483648, f4[56607] = A6 + f4[56607];
         A: if (!(f4[55923] <= 0)) {
           for (; ; ) {
-            for (g5 = Cr2(f4[33209], 0, 1103515245, 0), A6 = U3, A6 = tC(g5 = g5 + 12345 | 0, A6 = g5 >>> 0 < 12345 ? A6 + 1 | 0 : A6), f4[33209] = A6, A6 = 8191 + ((A6 >>> 0) % 16383 | 0) | 0, f4[55929] = A6, z3 = +(0 | A6), e4 = 0.75 * Q2[28387] + z3, Q2[28387] = e4, O3 = (0 | (A6 = f4[55924])) > (0 | (p4 = f4[55928])) ? 0.5 * e4 : e4, X3 = (C3 = 0.033 * +f4[56652]) > 0 ? 1 - C3 : 1, g5 = f4[56650] << 2, N4 = 1 == (0 | (H3 = f4[55921])) && (0 | g5) > 263 ? 263 : g5, L3 = 111136 + ((Z3 = f4[56651]) << 1) | 0, T3 = 111136 + ((P4 = f4[56658]) << 1) | 0, V3 = (0 | P4) > 0, K3 = f4[55918], J4 = G3(K3, 40), R3 = f4[55925], j3 = Q2[27967], W3 = f4[56607], e4 = Q2[27979], x3 = Q2[27969], t3 = Q2[27970], F4 = f4[56780], M5 = f4[56654], B3 = Q2[27976], D3 = Q2[27972], d4 = Q2[28388], m4 = Q2[28389], w4 = f4[55927], r4 = Q2[28383], o4 = f4[55926], v4 = f4[55956], S3 = Q2[27975], k5 = Q2[28131], b4 = Q2[28130], s4 = Q2[28123], l3 = Q2[28121], n3 = Q2[28122], Y3 = Q2[28120], h4 = Q2[28119], q4 = Q2[28129], _4 = Q2[28128], $5 = Q2[28127], AA3 = Cg(0 * Q2[27968]), y4 = 0; ; ) {
+            for (g5 = Cr2(f4[33209], 0, 1103515245, 0), A6 = U3, A6 = tC(g5 = g5 + 12345 | 0, A6 = g5 >>> 0 < 12345 ? A6 + 1 | 0 : A6), f4[33209] = A6, A6 = 8191 + ((A6 >>> 0) % 16383 | 0) | 0, f4[55929] = A6, z3 = +(0 | A6), e4 = 0.75 * Q2[28387] + z3, Q2[28387] = e4, O3 = (0 | (A6 = f4[55924])) > (0 | (p4 = f4[55928])) ? 0.5 * e4 : e4, X3 = (C3 = 0.033 * +f4[56652]) > 0 ? 1 - C3 : 1, g5 = f4[56650] << 2, N4 = 1 == (0 | (H3 = f4[55921])) && (0 | g5) > 263 ? 263 : g5, L4 = 111136 + ((Z3 = f4[56651]) << 1) | 0, T3 = 111136 + ((P4 = f4[56658]) << 1) | 0, V3 = (0 | P4) > 0, K3 = f4[55918], J4 = G3(K3, 40), R3 = f4[55925], j3 = Q2[27967], W3 = f4[56607], e4 = Q2[27979], x3 = Q2[27969], t3 = Q2[27970], F4 = f4[56780], M5 = f4[56654], B3 = Q2[27976], D3 = Q2[27972], d4 = Q2[28388], m4 = Q2[28389], w4 = f4[55927], r4 = Q2[28383], o4 = f4[55926], v4 = f4[55956], S3 = Q2[27975], k5 = Q2[28131], b4 = Q2[28130], s4 = Q2[28123], l3 = Q2[28121], n3 = Q2[28122], Y3 = Q2[28120], h4 = Q2[28119], q4 = Q2[28129], _4 = Q2[28128], $5 = Q2[28127], AA3 = Cg(0 * Q2[27968]), y4 = 0; ; ) {
               u4 = b4;
               e: {
                 g: switch (H3 - 1 | 0) {
@@ -96618,7 +96618,7 @@ var b = { Memory: function(A3) {
                 }
                 o4 ? (v4 = 256, g5 = E2(b4 = +(0 | A6) / +(0 | o4) * 256) < 2147483648 ? ~~b4 : -2147483648, r4 = +I3[111344 + ((0 | g5) % 256 << 1) >> 1], r4 = e4 * ((+I3[111344 + ((g5 + 1 | 0) % 256 << 1) >> 1] - r4) * (b4 - +(0 | g5)) + r4)) : (v4 = 256, r4 = 0);
               }
-              if ((0 | A6) >= (0 | o4) && ((0 | W3) > 0 ? (A6 = (0 | J4) / (0 | W3) | 0, B3 = 0, D3 = 0, D3 = P4 >>> 0 <= 87 ? 1e-3 * +I3[T3 >> 1] : D3, B3 = Z3 >>> 0 <= 87 ? 1e-3 * +I3[L3 >> 1] * 0.1 : B3, p4 = A6 >> V3, w4 = (0 | (g5 = (o4 = (A6 - 1 | 0) <= (0 | N4)) ? A6 - 2 | 0 : N4)) <= 40 ? 40 : g5, b4 = +I3[111776 + ((w4 = o4 || (0 | g5) < 40 ? w4 : N4) << 1) >> 1], Q2[27966] = b4, l3 = b4, b4 = +(0 | w4), Q2[27965] = l3 * b4 * 0.333, M5 = (0 | (g5 = A6 - w4 | 0)) > (0 | M5) ? M5 : g5, F4 = 0 - (g5 = (0 | F4) < 0 ? 0 - M5 | 0 : M5) | 0, h4 = (b4 *= 833e-5) * b4, h4 *= 1 - (Y3 = (l3 = (b4 = $A2(j3 * +((0 | K3) / (0 | w4) | 0))) * AA3) + l3) - (l3 = b4 * -b4), A6 = 4 != (0 | (o4 = A6 + g5 | 0))) : (f4[55930] = 0, f4[55931] = 0, f4[55932] = 0, f4[55933] = 0, p4 = 4, B3 = 0, D3 = 0, o4 = 4, A6 = 0), t3 = (A6 |= !R3) ? C3 : t3, x3 = A6 ? X3 : x3, A6 = 0), A6 = A6 + 1 | 0, b4 = r4 = q4 * k5 + ($5 * r4 + _4 * u4), k5 = u4, 4 == (0 | (y4 = y4 + 1 | 0))) break;
+              if ((0 | A6) >= (0 | o4) && ((0 | W3) > 0 ? (A6 = (0 | J4) / (0 | W3) | 0, B3 = 0, D3 = 0, D3 = P4 >>> 0 <= 87 ? 1e-3 * +I3[T3 >> 1] : D3, B3 = Z3 >>> 0 <= 87 ? 1e-3 * +I3[L4 >> 1] * 0.1 : B3, p4 = A6 >> V3, w4 = (0 | (g5 = (o4 = (A6 - 1 | 0) <= (0 | N4)) ? A6 - 2 | 0 : N4)) <= 40 ? 40 : g5, b4 = +I3[111776 + ((w4 = o4 || (0 | g5) < 40 ? w4 : N4) << 1) >> 1], Q2[27966] = b4, l3 = b4, b4 = +(0 | w4), Q2[27965] = l3 * b4 * 0.333, M5 = (0 | (g5 = A6 - w4 | 0)) > (0 | M5) ? M5 : g5, F4 = 0 - (g5 = (0 | F4) < 0 ? 0 - M5 | 0 : M5) | 0, h4 = (b4 *= 833e-5) * b4, h4 *= 1 - (Y3 = (l3 = (b4 = $A2(j3 * +((0 | K3) / (0 | w4) | 0))) * AA3) + l3) - (l3 = b4 * -b4), A6 = 4 != (0 | (o4 = A6 + g5 | 0))) : (f4[55930] = 0, f4[55931] = 0, f4[55932] = 0, f4[55933] = 0, p4 = 4, B3 = 0, D3 = 0, o4 = 4, A6 = 0), t3 = (A6 |= !R3) ? C3 : t3, x3 = A6 ? X3 : x3, A6 = 0), A6 = A6 + 1 | 0, b4 = r4 = q4 * k5 + ($5 * r4 + _4 * u4), k5 = u4, 4 == (0 | (y4 = y4 + 1 | 0))) break;
             }
             if (f4[55926] = o4, f4[55956] = v4, f4[55924] = A6, Q2[28383] = r4, f4[55927] = w4, Q2[28389] = m4, Q2[28388] = d4, Q2[27972] = D3, Q2[27976] = B3, f4[55928] = p4, f4[56654] = M5, f4[56780] = F4, Q2[27970] = t3, Q2[27969] = x3, Q2[28122] = n3, Q2[28120] = Y3, Q2[28119] = h4, Q2[28123] = s4, Q2[28121] = l3, Q2[28131] = k5, Q2[28130] = r4, 5 == (0 | H3) && (r4 = 6e3 * ((e4 = +(0 | A6) / +(0 | o4)) + e4 + -1), Q2[28383] = r4), e4 = r4 * x3 + Q2[28384] * t3, Q2[28383] = e4, Q2[28384] = e4, (0 | A6) < (0 | w4) && (e4 = B3 * z3 + e4, Q2[28383] = e4), t3 = O3 * Q2[27974], u4 = e4 * Q2[27973] + t3, k5 = 0, 2 != f4[55916] && (k5 = Q2[27987], n3 = Q2[27986], Q2[27987] = n3, e4 = t3 + e4 * D3, Q2[27986] = e4, t3 = Q2[28059], s4 = Q2[28058], Q2[28059] = s4, e4 = t3 * Q2[28057] + (Q2[28055] * (k5 * Q2[27985] + (Q2[27983] * e4 + n3 * Q2[27984])) + s4 * Q2[28056]), Q2[28058] = e4, k5 = Q2[28049], t3 = Q2[28051], n3 = Q2[28048], s4 = Q2[28047], C3 = Q2[28050], Q2[28051] = C3, e4 = k5 * t3 + (s4 * e4 + n3 * C3), Q2[28050] = e4, k5 = Q2[28043], t3 = Q2[28041], n3 = Q2[28040], s4 = Q2[28039], C3 = Q2[28042], Q2[28043] = C3, e4 = t3 * k5 + (s4 * e4 + n3 * C3), Q2[28042] = e4, k5 = Q2[28035], t3 = Q2[28033], n3 = Q2[28032], s4 = Q2[28031], C3 = Q2[28034], Q2[28035] = C3, e4 = t3 * k5 + (s4 * e4 + n3 * C3), Q2[28034] = e4, k5 = Q2[28027], t3 = Q2[28025], n3 = Q2[28024], s4 = Q2[28023], C3 = Q2[28026], Q2[28027] = C3, e4 = t3 * k5 + (s4 * e4 + n3 * C3), Q2[28026] = e4, k5 = Q2[28019], t3 = Q2[28017], n3 = Q2[28016], s4 = Q2[28015], C3 = Q2[28018], Q2[28019] = C3, e4 = t3 * k5 + (s4 * e4 + n3 * C3), Q2[28018] = e4, k5 = Q2[28011], t3 = Q2[28009], n3 = Q2[28008], s4 = Q2[28007], C3 = Q2[28010], Q2[28011] = C3, e4 = t3 * k5 + (s4 * e4 + n3 * C3), Q2[28010] = e4, k5 = Q2[28003], t3 = Q2[28001], n3 = Q2[28e3], s4 = Q2[27999], C3 = Q2[28002], Q2[28003] = C3, e4 = t3 * k5 + (s4 * e4 + n3 * C3), Q2[28002] = e4, k5 = Q2[27995], t3 = Q2[27993], n3 = Q2[27992], s4 = Q2[27991], C3 = Q2[27994], Q2[27995] = C3, k5 = t3 * k5 + (s4 * e4 + n3 * C3), Q2[27994] = k5), e4 = Q2[28385], Q2[28385] = u4, t3 = Q2[28075], n3 = Q2[28074], Q2[28075] = n3, s4 = Q2[28067], C3 = Q2[28066], Q2[28067] = C3, t3 = t3 * Q2[28073] + (Q2[28071] * u4 + n3 * Q2[28072]), Q2[28074] = t3, n3 = s4 * Q2[28065] + (Q2[28063] * u4 + C3 * Q2[28064]), Q2[28066] = n3, s4 = Q2[28081], C3 = Q2[28083], b4 = Q2[28079], r4 = Q2[28080], B3 = Q2[28082], Q2[28083] = B3, u4 = s4 * C3 + (b4 * (e4 = S3 * O3 + u4 - e4) + r4 * B3), Q2[28082] = u4, s4 = Q2[28091], C3 = Q2[28089], b4 = Q2[28087], r4 = Q2[28088], B3 = Q2[28090], Q2[28091] = B3, s4 = C3 * s4 + (b4 * e4 + r4 * B3), Q2[28090] = s4, C3 = Q2[28099], b4 = Q2[28097], r4 = Q2[28095], B3 = Q2[28096], D3 = Q2[28098], Q2[28099] = D3, C3 = b4 * C3 + (r4 * e4 + B3 * D3), Q2[28098] = C3, b4 = Q2[28107], r4 = Q2[28105], B3 = Q2[28103], D3 = Q2[28104], x3 = Q2[28106], Q2[28107] = x3, b4 = r4 * b4 + (B3 * e4 + D3 * x3), Q2[28106] = b4, r4 = Q2[28115], B3 = Q2[28113], D3 = Q2[28111], x3 = Q2[28112], d4 = Q2[28114], Q2[28115] = d4, r4 = B3 * r4 + (D3 * e4 + x3 * d4), Q2[28114] = r4, B3 = Q2[28139], D3 = Q2[28137], x3 = Q2[28136], d4 = Q2[28135], m4 = Q2[27971], l3 = Q2[28138], Q2[28139] = l3, e4 = D3 * B3 + (d4 * (e4 * m4 - (r4 - (b4 - (C3 - (s4 - (u4 - (k5 + t3 + n3))))))) + x3 * l3), Q2[28138] = e4, e4 = Q2[27977] * (e4 * +f4[50779]), r4 = +(0 | (A6 = E2(e4) < 2147483648 ? ~~e4 : -2147483648)), (0 | (A6 = f4[50776])) < f4[50773] && (o4 = A6 + 1 | 0, g5 = f4[50772], (w4 = f4[50774]) ? (f4[50776] = o4, A6 = G3(w4, a3[A6 + g5 | 0])) : (w4 = i4[A6 + g5 | 0], g5 = a3[g5 + o4 | 0], f4[50776] = A6 + 2, A6 = w4 | g5 << 8), r4 += +((0 | G3(f4[50775], (0 | G3(A6, f4[50780])) / 1024 | 0)) / 40 | 0)), (0 | (A6 = f4[55962])) <= 63 && (f4[55962] = A6 + 1, r4 = r4 * +(0 | A6) * 0.015625), (0 | (A6 = f4[55963])) <= 0 || (A6 = A6 - 1 | 0, f4[55963] = A6, r4 = r4 * +(0 | A6) * 0.015625, A6 || (f4[55962] = 0)), g5 = (A6 = f4[51293]) + 1 | 0, f4[51293] = g5, o4 = G3(I3[205184 + (A6 << 1) >> 1], f4[50755]) >> 8, A6 = E2(r4) < 2147483648 ? ~~r4 : -2147483648, (0 | g5) >= 5500 && (f4[51293] = 0), g5 = f4[51290], f4[51290] = g5 + 1, A6 = (0 | (A6 = (0 | (A6 = A6 + o4 | 0)) <= -32768 ? -32768 : A6)) >= 32767 ? 32767 : A6, a3[0 | g5] = A6, g5 = f4[51290], f4[51290] = g5 + 1, a3[0 | g5] = A6 >>> 8, o4 = (g5 = f4[51292]) + 1 | 0, f4[51292] = o4, I3[205184 + (g5 << 1) >> 1] = A6, (0 | o4) >= 5500 && (f4[51292] = 0), o4 = 1, f4[56606] = f4[56606] + 1, c3[54046] < f4[51290] + 2 >>> 0) break A;
             if (A6 = f4[55925] + 1 | 0, f4[55925] = A6, !((0 | A6) < f4[55923])) break;
@@ -96922,7 +96922,7 @@ var b = { Memory: function(A3) {
         return V2 = t3 + 80 | 0, l3;
       }
       function QA2(A6, e4, g5, r4, C3, a4, I4, i5, b4) {
-        var s4, t3, n3, k5 = 0, o4 = 0, B3 = 0, c4 = 0, Q3 = 0, G4 = 0, w4 = 0, E3 = 0, u4 = 0, l3 = 0, x3 = 0, d4 = 0, m4 = 0, M5 = 0, v4 = 0, h4 = 0, p4 = 0, Y3 = 0, H3 = 0, N4 = 0, P4 = 0, F4 = 0, y4 = 0, z3 = 0, O3 = 0, Z3 = 0, K3 = 0, W3 = 0, X3 = 0, L3 = 0, T3 = 0;
+        var s4, t3, n3, k5 = 0, o4 = 0, B3 = 0, c4 = 0, Q3 = 0, G4 = 0, w4 = 0, E3 = 0, u4 = 0, l3 = 0, x3 = 0, d4 = 0, m4 = 0, M5 = 0, v4 = 0, h4 = 0, p4 = 0, Y3 = 0, H3 = 0, N4 = 0, P4 = 0, F4 = 0, y4 = 0, z3 = 0, O3 = 0, Z3 = 0, K3 = 0, W3 = 0, X3 = 0, L4 = 0, T3 = 0;
         V2 = s4 = V2 - 96 | 0, x3 = 65535 & b4, Q3 = -2147483648 & (C3 ^ b4), h4 = w4 = 65535 & C3;
         A: {
           if (!((t3 = b4 >>> 16 & 32767) - 32767 >>> 0 > 4294934529 & (n3 = C3 >>> 16 & 32767) - 32767 >>> 0 >= 4294934530)) {
@@ -96960,7 +96960,7 @@ var b = { Memory: function(A3) {
             }
             65535 == (0 | E3) | E3 >>> 0 < 65535 && (u4 = (k5 = !(r4 | w4)) << 6, C3 = D2(b4 = k5 ? e4 : r4) + 32 | 0, Ve(s4 + 80 | 0, e4, g5, r4, w4, (b4 = u4 + (32 == (0 | (b4 = D2(k5 ? g5 : w4))) ? C3 : b4) | 0) - 15 | 0), l3 = 16 - b4 | 0, r4 = f4[s4 + 88 >> 2], h4 = f4[s4 + 92 >> 2], g5 = f4[s4 + 84 >> 2], e4 = f4[s4 + 80 >> 2]), G4 >>> 0 > 65535 || (w4 = (b4 = !(i5 | x3)) << 6, k5 = D2(C3 = b4 ? a4 : i5) + 32 | 0, Ve(s4 - -64 | 0, a4, I4, i5, x3, (C3 = w4 + (32 == (0 | (C3 = D2(b4 ? I4 : x3))) ? k5 : C3) | 0) - 15 | 0), l3 = 16 + (l3 - C3 | 0) | 0, i5 = f4[s4 + 72 >> 2], x3 = f4[s4 + 76 >> 2], a4 = f4[s4 + 64 >> 2], I4 = f4[s4 + 68 >> 2]);
           }
-          if (C3 = a4, a4 = I4 << 15 | a4 >>> 17, Z3 = g5, u4 = Cr2(d4 = -32768 & (b4 = C3 << 15), C3 = 0, g5, 0), v4 = C3 = U3, K3 = a4, E3 = e4, e4 = Cr2(a4, 0, e4, 0), a4 = U3 + C3 | 0, g5 = e4 >>> 0 > (b4 = e4 + u4 | 0) >>> 0 ? a4 + 1 | 0 : a4, k5 = 0, e4 = Cr2(E3, o4, d4, o4), C3 = (a4 = b4) + U3 | 0, w4 = C3 = e4 >>> 0 > (G4 = k5 + e4 | 0) >>> 0 ? C3 + 1 | 0 : C3, W3 = (0 | a4) == (0 | C3) & k5 >>> 0 > G4 >>> 0 | C3 >>> 0 < a4 >>> 0, X3 = r4, m4 = Cr2(d4, o4, r4, 0), L3 = U3, e4 = Cr2(Z3, o4, K3, o4), k5 = U3 + L3 | 0, k5 = e4 >>> 0 > (M5 = e4 + m4 | 0) >>> 0 ? k5 + 1 | 0 : k5, e4 = x3 << 15 | i5 >>> 17, r4 = Cr2(p4 = i5 << 15 | I4 >>> 17, 0, E3, o4), a4 = U3 + k5 | 0, H3 = a4 = r4 >>> 0 > (Y3 = r4 + M5 | 0) >>> 0 ? a4 + 1 | 0 : a4, a4 = (r4 = (0 | g5) == (0 | v4) & b4 >>> 0 < u4 >>> 0 | g5 >>> 0 < v4 >>> 0) + a4 | 0, x3 = a4 = g5 >>> 0 > (N4 = g5 + Y3 | 0) >>> 0 ? a4 + 1 | 0 : a4, I4 = N4, g5 = a4, h4 = Cr2(d4, o4, P4 = 65536 | h4, c4), T3 = U3, r4 = Cr2(X3, B3, K3, o4), C3 = U3 + T3 | 0, b4 = C3 = r4 >>> 0 > (F4 = r4 + h4 | 0) >>> 0 ? C3 + 1 | 0 : C3, e4 = Cr2(y4 = -2147483648 | e4, 0, E3, o4), a4 = U3 + C3 | 0, a4 = e4 >>> 0 > (z3 = e4 + F4 | 0) >>> 0 ? a4 + 1 | 0 : a4, e4 = Cr2(p4, B3, Z3, o4), O3 = a4, a4 = a4 + U3 | 0, u4 = e4 >>> 0 > (v4 = e4 + z3 | 0) >>> 0 ? a4 + 1 | 0 : a4, C3 = g5 + v4 | 0, a4 = d4 = (e4 = 0) >>> 0 > (E3 = e4 + I4 | 0) >>> 0 ? C3 + 1 | 0 : C3, g5 = (e4 = E3 + W3 | 0) >>> 0 < E3 >>> 0 ? a4 + 1 | 0 : a4, l3 = ((n3 + t3 | 0) + l3 | 0) - 16383 | 0, r4 = Cr2(y4, B3, Z3, o4), i5 = U3, C3 = Cr2(P4, B3, K3, o4), a4 = U3 + i5 | 0, c4 = (0 | i5) == (0 | (a4 = C3 >>> 0 > (I4 = C3 + r4 | 0) >>> 0 ? a4 + 1 | 0 : a4)) & r4 >>> 0 > I4 >>> 0 | a4 >>> 0 < i5 >>> 0, i5 = a4, C3 = Cr2(p4, B3, X3, B3), a4 = U3 + a4 | 0, C3 = a4 = (r4 = C3 + I4 | 0) >>> 0 < C3 >>> 0 ? a4 + 1 | 0 : a4, I4 = (0 | a4) == (0 | i5) & r4 >>> 0 < I4 >>> 0 | a4 >>> 0 < i5 >>> 0, a4 = 0, a4 = (i5 = I4) >>> 0 > (I4 = I4 + c4 | 0) >>> 0 ? 1 : a4, i5 = I4, I4 = Cr2(y4, B3, P4, B3), a4 = U3 + a4 | 0, W3 = i5 = i5 + I4 | 0, I4 = I4 >>> 0 > i5 >>> 0 ? a4 + 1 | 0 : a4, i5 = r4, o4 = C3, C3 = (0 | k5) == (0 | L3) & m4 >>> 0 > M5 >>> 0 | k5 >>> 0 < L3 >>> 0, a4 = 0, C3 = ((c4 = k5 = (0 | k5) == (0 | H3) & M5 >>> 0 > Y3 >>> 0 | k5 >>> 0 > H3 >>> 0) >>> 0 > (k5 = C3 + k5 | 0) >>> 0 ? 1 : a4) + o4 | 0, a4 = I4, c4 = C3 = (r4 = r4 + k5 | 0) >>> 0 < k5 >>> 0 ? C3 + 1 | 0 : C3, m4 = r4, C3 = r4 = (0 | C3) == (0 | o4) & r4 >>> 0 < i5 >>> 0 | C3 >>> 0 < o4 >>> 0, k5 = r4 = r4 + W3 | 0, I4 = a4 = C3 >>> 0 > r4 >>> 0 ? a4 + 1 | 0 : a4, C3 = Cr2(p4, B3, P4, B3), o4 = U3, r4 = Cr2(y4, B3, X3, B3), a4 = U3 + o4 | 0, r4 = a4 = r4 >>> 0 > (i5 = r4 + C3 | 0) >>> 0 ? a4 + 1 | 0 : a4, C3 = (a4 = (0 | o4) == (0 | a4) & C3 >>> 0 > i5 >>> 0 | a4 >>> 0 < o4 >>> 0) + I4 | 0, I4 = C3 = r4 >>> 0 > (M5 = r4 + k5 | 0) >>> 0 ? C3 + 1 | 0 : C3, a4 = i5 + c4 | 0, C3 = a4 = (r4 = (C3 = 0) + m4 | 0) >>> 0 < C3 >>> 0 ? a4 + 1 | 0 : a4, i5 = (0 | c4) == (0 | a4) & r4 >>> 0 < m4 >>> 0 | a4 >>> 0 < c4 >>> 0, a4 = I4, a4 = (I4 = i5 + (o4 = M5) | 0) >>> 0 < i5 >>> 0 ? a4 + 1 | 0 : a4, m4 = I4, i5 = r4, k5 = C3, C3 = (r4 = (r4 = (r4 = (0 | b4) == (0 | T3) & h4 >>> 0 > F4 >>> 0 | b4 >>> 0 < T3 >>> 0) + (b4 = (0 | b4) == (0 | O3) & F4 >>> 0 > z3 >>> 0 | b4 >>> 0 > O3 >>> 0) | 0) + (C3 = (0 | u4) == (0 | O3) & v4 >>> 0 < z3 >>> 0 | u4 >>> 0 < O3 >>> 0) | 0) + k5 | 0, a4 = I4 = a4, k5 = I4 = (i5 = (0 | (C3 = (r4 = b4 = (c4 = u4) + i5 | 0) >>> 0 < c4 >>> 0 ? C3 + 1 | 0 : C3)) == (0 | k5) & i5 >>> 0 > r4 >>> 0 | C3 >>> 0 < k5 >>> 0) + m4 | 0, I4 = a4 = i5 >>> 0 > I4 >>> 0 ? a4 + 1 | 0 : a4, i5 = r4, a4 = 0, b4 = C3, C3 = C3 + ((o4 = c4 = (0 | x3) == (0 | d4) & E3 >>> 0 < N4 >>> 0 | x3 >>> 0 > d4 >>> 0) >>> 0 > (c4 = c4 + ((0 | x3) == (0 | H3) & Y3 >>> 0 > N4 >>> 0 | x3 >>> 0 < H3 >>> 0) | 0) >>> 0 ? 1 : a4) | 0, a4 = I4, b4 = a4 = (I4 = i5 = (0 | (C3 = (r4 = r4 + c4 | 0) >>> 0 < c4 >>> 0 ? C3 + 1 | 0 : C3)) == (0 | b4) & r4 >>> 0 < i5 >>> 0 | C3 >>> 0 < b4 >>> 0) >>> 0 > (i5 = i5 + k5 | 0) >>> 0 ? a4 + 1 | 0 : a4, 65536 & a4 ? l3 = l3 + 1 | 0 : (k5 = w4 >>> 31 | 0, a4 = b4 << 1 | i5 >>> 31, i5 = i5 << 1 | C3 >>> 31, b4 = a4, a4 = C3 << 1 | r4 >>> 31, r4 = r4 << 1 | g5 >>> 31, C3 = a4, a4 = w4 << 1 | G4 >>> 31, G4 <<= 1, w4 = a4, a4 = g5 << 1 | e4 >>> 31, e4 = e4 << 1 | k5, g5 = a4 | (I4 = 0)), (0 | l3) >= 32767) Q3 |= 2147418112, e4 = 0, g5 = 0;
+          if (C3 = a4, a4 = I4 << 15 | a4 >>> 17, Z3 = g5, u4 = Cr2(d4 = -32768 & (b4 = C3 << 15), C3 = 0, g5, 0), v4 = C3 = U3, K3 = a4, E3 = e4, e4 = Cr2(a4, 0, e4, 0), a4 = U3 + C3 | 0, g5 = e4 >>> 0 > (b4 = e4 + u4 | 0) >>> 0 ? a4 + 1 | 0 : a4, k5 = 0, e4 = Cr2(E3, o4, d4, o4), C3 = (a4 = b4) + U3 | 0, w4 = C3 = e4 >>> 0 > (G4 = k5 + e4 | 0) >>> 0 ? C3 + 1 | 0 : C3, W3 = (0 | a4) == (0 | C3) & k5 >>> 0 > G4 >>> 0 | C3 >>> 0 < a4 >>> 0, X3 = r4, m4 = Cr2(d4, o4, r4, 0), L4 = U3, e4 = Cr2(Z3, o4, K3, o4), k5 = U3 + L4 | 0, k5 = e4 >>> 0 > (M5 = e4 + m4 | 0) >>> 0 ? k5 + 1 | 0 : k5, e4 = x3 << 15 | i5 >>> 17, r4 = Cr2(p4 = i5 << 15 | I4 >>> 17, 0, E3, o4), a4 = U3 + k5 | 0, H3 = a4 = r4 >>> 0 > (Y3 = r4 + M5 | 0) >>> 0 ? a4 + 1 | 0 : a4, a4 = (r4 = (0 | g5) == (0 | v4) & b4 >>> 0 < u4 >>> 0 | g5 >>> 0 < v4 >>> 0) + a4 | 0, x3 = a4 = g5 >>> 0 > (N4 = g5 + Y3 | 0) >>> 0 ? a4 + 1 | 0 : a4, I4 = N4, g5 = a4, h4 = Cr2(d4, o4, P4 = 65536 | h4, c4), T3 = U3, r4 = Cr2(X3, B3, K3, o4), C3 = U3 + T3 | 0, b4 = C3 = r4 >>> 0 > (F4 = r4 + h4 | 0) >>> 0 ? C3 + 1 | 0 : C3, e4 = Cr2(y4 = -2147483648 | e4, 0, E3, o4), a4 = U3 + C3 | 0, a4 = e4 >>> 0 > (z3 = e4 + F4 | 0) >>> 0 ? a4 + 1 | 0 : a4, e4 = Cr2(p4, B3, Z3, o4), O3 = a4, a4 = a4 + U3 | 0, u4 = e4 >>> 0 > (v4 = e4 + z3 | 0) >>> 0 ? a4 + 1 | 0 : a4, C3 = g5 + v4 | 0, a4 = d4 = (e4 = 0) >>> 0 > (E3 = e4 + I4 | 0) >>> 0 ? C3 + 1 | 0 : C3, g5 = (e4 = E3 + W3 | 0) >>> 0 < E3 >>> 0 ? a4 + 1 | 0 : a4, l3 = ((n3 + t3 | 0) + l3 | 0) - 16383 | 0, r4 = Cr2(y4, B3, Z3, o4), i5 = U3, C3 = Cr2(P4, B3, K3, o4), a4 = U3 + i5 | 0, c4 = (0 | i5) == (0 | (a4 = C3 >>> 0 > (I4 = C3 + r4 | 0) >>> 0 ? a4 + 1 | 0 : a4)) & r4 >>> 0 > I4 >>> 0 | a4 >>> 0 < i5 >>> 0, i5 = a4, C3 = Cr2(p4, B3, X3, B3), a4 = U3 + a4 | 0, C3 = a4 = (r4 = C3 + I4 | 0) >>> 0 < C3 >>> 0 ? a4 + 1 | 0 : a4, I4 = (0 | a4) == (0 | i5) & r4 >>> 0 < I4 >>> 0 | a4 >>> 0 < i5 >>> 0, a4 = 0, a4 = (i5 = I4) >>> 0 > (I4 = I4 + c4 | 0) >>> 0 ? 1 : a4, i5 = I4, I4 = Cr2(y4, B3, P4, B3), a4 = U3 + a4 | 0, W3 = i5 = i5 + I4 | 0, I4 = I4 >>> 0 > i5 >>> 0 ? a4 + 1 | 0 : a4, i5 = r4, o4 = C3, C3 = (0 | k5) == (0 | L4) & m4 >>> 0 > M5 >>> 0 | k5 >>> 0 < L4 >>> 0, a4 = 0, C3 = ((c4 = k5 = (0 | k5) == (0 | H3) & M5 >>> 0 > Y3 >>> 0 | k5 >>> 0 > H3 >>> 0) >>> 0 > (k5 = C3 + k5 | 0) >>> 0 ? 1 : a4) + o4 | 0, a4 = I4, c4 = C3 = (r4 = r4 + k5 | 0) >>> 0 < k5 >>> 0 ? C3 + 1 | 0 : C3, m4 = r4, C3 = r4 = (0 | C3) == (0 | o4) & r4 >>> 0 < i5 >>> 0 | C3 >>> 0 < o4 >>> 0, k5 = r4 = r4 + W3 | 0, I4 = a4 = C3 >>> 0 > r4 >>> 0 ? a4 + 1 | 0 : a4, C3 = Cr2(p4, B3, P4, B3), o4 = U3, r4 = Cr2(y4, B3, X3, B3), a4 = U3 + o4 | 0, r4 = a4 = r4 >>> 0 > (i5 = r4 + C3 | 0) >>> 0 ? a4 + 1 | 0 : a4, C3 = (a4 = (0 | o4) == (0 | a4) & C3 >>> 0 > i5 >>> 0 | a4 >>> 0 < o4 >>> 0) + I4 | 0, I4 = C3 = r4 >>> 0 > (M5 = r4 + k5 | 0) >>> 0 ? C3 + 1 | 0 : C3, a4 = i5 + c4 | 0, C3 = a4 = (r4 = (C3 = 0) + m4 | 0) >>> 0 < C3 >>> 0 ? a4 + 1 | 0 : a4, i5 = (0 | c4) == (0 | a4) & r4 >>> 0 < m4 >>> 0 | a4 >>> 0 < c4 >>> 0, a4 = I4, a4 = (I4 = i5 + (o4 = M5) | 0) >>> 0 < i5 >>> 0 ? a4 + 1 | 0 : a4, m4 = I4, i5 = r4, k5 = C3, C3 = (r4 = (r4 = (r4 = (0 | b4) == (0 | T3) & h4 >>> 0 > F4 >>> 0 | b4 >>> 0 < T3 >>> 0) + (b4 = (0 | b4) == (0 | O3) & F4 >>> 0 > z3 >>> 0 | b4 >>> 0 > O3 >>> 0) | 0) + (C3 = (0 | u4) == (0 | O3) & v4 >>> 0 < z3 >>> 0 | u4 >>> 0 < O3 >>> 0) | 0) + k5 | 0, a4 = I4 = a4, k5 = I4 = (i5 = (0 | (C3 = (r4 = b4 = (c4 = u4) + i5 | 0) >>> 0 < c4 >>> 0 ? C3 + 1 | 0 : C3)) == (0 | k5) & i5 >>> 0 > r4 >>> 0 | C3 >>> 0 < k5 >>> 0) + m4 | 0, I4 = a4 = i5 >>> 0 > I4 >>> 0 ? a4 + 1 | 0 : a4, i5 = r4, a4 = 0, b4 = C3, C3 = C3 + ((o4 = c4 = (0 | x3) == (0 | d4) & E3 >>> 0 < N4 >>> 0 | x3 >>> 0 > d4 >>> 0) >>> 0 > (c4 = c4 + ((0 | x3) == (0 | H3) & Y3 >>> 0 > N4 >>> 0 | x3 >>> 0 < H3 >>> 0) | 0) >>> 0 ? 1 : a4) | 0, a4 = I4, b4 = a4 = (I4 = i5 = (0 | (C3 = (r4 = r4 + c4 | 0) >>> 0 < c4 >>> 0 ? C3 + 1 | 0 : C3)) == (0 | b4) & r4 >>> 0 < i5 >>> 0 | C3 >>> 0 < b4 >>> 0) >>> 0 > (i5 = i5 + k5 | 0) >>> 0 ? a4 + 1 | 0 : a4, 65536 & a4 ? l3 = l3 + 1 | 0 : (k5 = w4 >>> 31 | 0, a4 = b4 << 1 | i5 >>> 31, i5 = i5 << 1 | C3 >>> 31, b4 = a4, a4 = C3 << 1 | r4 >>> 31, r4 = r4 << 1 | g5 >>> 31, C3 = a4, a4 = w4 << 1 | G4 >>> 31, G4 <<= 1, w4 = a4, a4 = g5 << 1 | e4 >>> 31, e4 = e4 << 1 | k5, g5 = a4 | (I4 = 0)), (0 | l3) >= 32767) Q3 |= 2147418112, e4 = 0, g5 = 0;
           else {
             e: {
               if ((0 | l3) <= 0) {
@@ -101292,7 +101292,7 @@ var b = { Memory: function(A3) {
         V2 = r4 = V2 - 32 | 0, f4[r4 + 16 >> 2] = e4, C3 = f4[A6 + 48 >> 2], f4[r4 + 20 >> 2] = g5 - !!(0 | C3), I4 = f4[A6 + 44 >> 2], f4[r4 + 28 >> 2] = C3, f4[r4 + 24 >> 2] = I4;
         A: {
           e: {
-            if ((C3 = 0 | L2(f4[A6 + 60 >> 2], r4 + 16 | 0, 2, r4 + 12 | 0)) ? (f4[56798] = C3, C3 = -1) : C3 = 0, C3) e4 = 32;
+            if ((C3 = 0 | L3(f4[A6 + 60 >> 2], r4 + 16 | 0, 2, r4 + 12 | 0)) ? (f4[56798] = C3, C3 = -1) : C3 = 0, C3) e4 = 32;
             else {
               if ((0 | (C3 = f4[r4 + 12 >> 2])) > 0) break e;
               e4 = C3 ? 32 : 16;
@@ -105336,8 +105336,8 @@ var BaseLanguageIdentificationModel = class _BaseLanguageIdentificationModel {
    *
    * Notice: ISO 639 provides two and three-character codes for representing names of languages. ISO 3166 provides two and three-character codes for representing names of countries.
    */
-  static normalizeIdentifyLang(lang) {
-    return languages[lang];
+  static normalizeIdentifyLang(lang2) {
+    return languages[lang2];
   }
   constructor(options) {
     const { getFastTextModule: getFastTextModule2, wasmPath, modelPath } = options;
@@ -105547,14 +105547,14 @@ async function load() {
     raw = JSON.parse(await readFile2(new URL("../data/words/words.json", import.meta.url), "utf8"));
   }
   const freq = {};
-  for (const [lang, v3] of Object.entries(raw)) {
+  for (const [lang2, v3] of Object.entries(raw)) {
     if (!v3 || !Array.isArray(v3.b)) continue;
     const m3 = /* @__PURE__ */ new Map();
     v3.b.forEach((b3, i3) => {
       const per = 2 ** (b3 / 2) / 100;
       for (const w3 of v3.w[i3].split(" ")) m3.set(w3, per);
     });
-    freq[lang] = m3;
+    freq[lang2] = m3;
   }
   return { freq, loan: new Set(String(raw.loan || "").split(" ")) };
 }
@@ -105570,7 +105570,7 @@ var PARTICLES = /* @__PURE__ */ new Set(["de", "la", "le", "du", "des", "del", "
 var LATIN = new Set("prima facie facto jure bono bona fide vice versa hoc status quo alia inter circa via versus sic ergo vide infra supra ibid ibidem habeas corpus mens rea modus operandi vivendi alma mater persona grata absentia quid carpe diem causa mortis res ipsa loquitur ratio decidendi obiter dictum dicta stare decisis certiorari mandamus amicus curiae ultra vires intra locus standi sui generis juris ex parte post ante mortem tempore lite pendente nisi prius subpoena affidavit verbatim passim idem opus magnum cum laude summa magna erga omnes mutatis mutandis ceteris paribus pari passu per capita annum diem cent contra bonos mores terra nullius incognita".split(" "));
 var GREETINGS = new Set("oui merci bonjour bonsoir adieu voil\xE0 salut allez alors monsieur madame mademoiselle gracias adi\xF3s adios hola s\xED bueno vamos se\xF1or se\xF1ora se\xF1orita ciao grazie prego signore signora danke bitte nein obrigado obrigada".split(" "));
 var RATIO = 12;
-function freqOf(m3, w3, lang) {
+function freqOf(m3, w3, lang2) {
   if (!m3) return 0;
   const direct = m3.get(w3) || 0;
   if (w3.includes("-")) {
@@ -105586,7 +105586,7 @@ function freqOf(m3, w3, lang) {
   if (direct) return direct;
   const q3 = w3.indexOf("'");
   if (q3 > 0) {
-    if (lang === "en") return m3.get(w3.slice(0, q3)) || 0;
+    if (lang2 === "en") return m3.get(w3.slice(0, q3)) || 0;
     const pre = m3.get(w3.slice(0, q3 + 1));
     const rest = w3.slice(q3 + 1);
     if (pre && (!rest || m3.get(rest))) return Math.min(pre, rest ? m3.get(rest) : pre);
@@ -105629,17 +105629,17 @@ function tokens(text) {
   if (out.length) out[out.length - 1].end = true;
   return out;
 }
-function runsFor(toks, lang, main, d3) {
-  const L2 = d3.freq[lang];
+function runsFor(toks, lang2, main, d3) {
+  const L3 = d3.freq[lang2];
   const M4 = d3.freq[main];
   const kind = toks.map((t2) => {
     if (!t2.core) return { k: "gap" };
-    const fL = freqOf(L2, t2.lower, lang);
+    const fL = freqOf(L3, t2.lower, lang2);
     if (!fL || main === "en" && LATIN.has(t2.lower)) return { k: "none" };
     const fM = freqOf(M4, t2.lower, main);
     let sure = fL >= RATIO * fM && fL >= 0.3;
     if (sure && t2.lower.includes("-")) {
-      for (const part of t2.lower.split("-")) if (part && (M4.get(part) || 0) > (L2.get(part) || 0)) sure = false;
+      for (const part of t2.lower.split("-")) if (part && (M4.get(part) || 0) > (L3.get(part) || 0)) sure = false;
     }
     const nameLike = t2.upper && !t2.start && fL < 100;
     const strong = sure && !PARTICLES.has(t2.lower) && t2.letters >= 3 && (!t2.upper || t2.start && fL >= 100);
@@ -105697,7 +105697,7 @@ function runsFor(toks, lang, main, d3) {
         ok = alone && allSure && (distinct.size >= 2 || greeting);
       }
       if (ok && main !== "en" && strong < 2 && !(alone && (words >= 2 || kind[a2].fL >= 100))) ok = false;
-      if (ok) runs.push({ lang, a: a2, b: b3, strong, words, score });
+      if (ok) runs.push({ lang: lang2, a: a2, b: b3, strong, words, score });
     }
     i3 = j2;
   }
@@ -105713,11 +105713,11 @@ function labelled(toks, main, d3) {
   const E2 = d3.freq[main];
   const out = [];
   for (let i3 = 0; i3 + 1 < toks.length; i3++) {
-    const lang = toks[i3].label ? NAMES.get(toks[i3].lower) : null;
-    if (!lang || lang === main) continue;
-    const X2 = d3.freq[lang];
+    const lang2 = toks[i3].label ? NAMES.get(toks[i3].lower) : null;
+    if (!lang2 || lang2 === main) continue;
+    const X2 = d3.freq[lang2];
     const fM = (t2) => freqOf(E2, t2.lower, main);
-    const fX = (t2) => X2 ? freqOf(X2, t2.lower, lang) : 0;
+    const fX = (t2) => X2 ? freqOf(X2, t2.lower, lang2) : 0;
     const foreign = (t2) => !!t2.core && (X2 ? fX(t2) > 0 && fX(t2) >= RATIO * fM(t2) : fM(t2) === 0);
     const a2 = i3 + 1;
     if (!toks[a2].core || toks[a2].opens) continue;
@@ -105732,7 +105732,7 @@ function labelled(toks, main, d3) {
       if (foreign(next)) proof = true;
     }
     if (!proof) continue;
-    out.push({ lang, a: a2, b: b3 });
+    out.push({ lang: lang2, a: a2, b: b3 });
     i3 = b3;
   }
   return out;
@@ -105752,7 +105752,7 @@ async function tagPhrases(texts, bases, docMain = null) {
     if (labels.length) main = docMain;
     if (!PHRASE_LANGS.includes(main) || !d3.freq[main]) return null;
     let all = [];
-    for (const lang of main === "en" ? PHRASE_LANGS : ["en"]) if (lang !== main && d3.freq[lang]) all = all.concat(runsFor(toks, lang, main, d3));
+    for (const lang2 of main === "en" ? PHRASE_LANGS : ["en"]) if (lang2 !== main && d3.freq[lang2]) all = all.concat(runsFor(toks, lang2, main, d3));
     return all.length || labels.length ? { toks, runs: all, labels, main } : null;
   });
   const lean = {};
@@ -105868,17 +105868,17 @@ async function tagSentences(items, { pageLang = null, phrases = true } = {}) {
   const langs = new Array(items.length).fill(main);
   let prevBlock = main;
   for (const b3 of blocks) {
-    let lang;
-    if (b3.attr && SUPPORTED.includes(b3.attr) && b3.attr !== pageLang) lang = b3.attr;
-    else lang = await judge(b3.text, main, [prevBlock]);
-    prevBlock = lang;
+    let lang2;
+    if (b3.attr && SUPPORTED.includes(b3.attr) && b3.attr !== pageLang) lang2 = b3.attr;
+    else lang2 = await judge(b3.text, main, [prevBlock]);
+    prevBlock = lang2;
     if (b3.items.length === 1) {
-      langs[b3.items[0]] = lang;
+      langs[b3.items[0]] = lang2;
       continue;
     }
-    let prev = lang;
+    let prev = lang2;
     for (const i3 of b3.items) {
-      langs[i3] = await judge(items[i3].text, lang, [prev, main]);
+      langs[i3] = await judge(items[i3].text, lang2, [prev, main]);
       prev = langs[i3];
     }
   }
@@ -130668,19 +130668,30 @@ function mapUnit(u3) {
 function cleanIpa(ipa) {
   return ipa.replace(/\([a-z-]+\)/g, "").replace(/[-.]/g, "").split(/\n+/).map((line) => line.trim()).filter(Boolean).join(" ").split(" ").map((word) => word.split("_").filter(Boolean).map(mapUnit).join("")).join(" ");
 }
-var WORD = /(?:[A-Za-z]\.){2,}|[A-Za-z]+(?:['’][A-Za-z]+)*['’]?|[%&+@]/y;
+var L2 = "A-Za-z\xC0-\xD6\xD8-\xF6\xF8-\xFF\u0100-\u017E";
+var WORD = new RegExp(`(?:[A-Za-z]\\.){2,}|[${L2}]+(?:['\u2019][${L2}]+)*['\u2019]?|[%&+@]`, "y");
+var ACCENTED = /[À-ÖØ-öø-ÿĀ-ž]/;
+var plainLetters = (w3) => w3.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").replace(/[œŒ]/g, "oe").replace(/[øØ]/g, "o").replace(/[đĐ]/g, "d").replace(/[łŁ]/g, "l");
+async function accentedWord(w3, accent) {
+  try {
+    const p3 = (await m2(w3, accent)).trim();
+    if (p3) return p3;
+  } catch {
+  }
+  return (await m2(plainLetters(w3), accent)).trim();
+}
 var lexiconBroken = false;
 async function phonemizeEnglish(text, accent) {
-  if (lexiconBroken) return m2(text, accent);
+  if (lexiconBroken) return m2(plainLetters(text.normalize("NFC")), accent);
   let lex;
   try {
     lex = await getLexicon(accent);
   } catch (e2) {
     console.warn("[murmur] English dictionary unavailable, using rules only:", e2?.message || e2);
     lexiconBroken = true;
-    return m2(text, accent);
+    return m2(plainLetters(text.normalize("NFC")), accent);
   }
-  const t2 = text.replace(/’/g, "'");
+  const t2 = text.normalize("NFC").replace(/’/g, "'");
   const toks = [];
   let i3 = 0;
   while (i3 < t2.length) {
@@ -130696,7 +130707,7 @@ async function phonemizeEnglish(text, accent) {
       i3++;
     }
   }
-  for (const tok of toks) if (tok.kind === "word") tok.ps = lex.word(tok.text);
+  for (const tok of toks) if (tok.kind === "word") tok.ps = ACCENTED.test(tok.text) ? await accentedWord(tok.text, accent) : lex.word(tok.text);
   for (let k4 = 0; k4 < toks.length; k4++) {
     const tok = toks[k4];
     if (tok.kind !== "word") continue;
@@ -130750,11 +130761,11 @@ async function rawIpa(text, espeakVoice) {
   }
   return e2.synthesize_ipa(text).ipa || "";
 }
-async function phonemizeFor(text, lang = "en", accent = "b") {
-  if (!lang || lang === "en" || !LANGS[lang]) return phonemizeEnglish(text, accent);
-  if (lang === "zh" || lang === "zh-latn") return phonemizeChinese(text, lang === "zh-latn");
+async function phonemizeFor(text, lang2 = "en", accent = "b") {
+  if (!lang2 || lang2 === "en" || !LANGS[lang2]) return phonemizeEnglish(text, accent);
+  if (lang2 === "zh" || lang2 === "zh-latn") return phonemizeChinese(text, lang2 === "zh-latn");
   const { e: e2, byLang } = await getEspeak();
-  const wanted = [].concat(LANGS[lang].espeak);
+  const wanted = [].concat(LANGS[lang2].espeak);
   const id3 = wanted.map((w3) => byLang.get(w3)).find(Boolean) || wanted[0];
   if (currentVoice !== id3) {
     e2.set_voice(id3);
@@ -130803,7 +130814,7 @@ var SAMPLE_RATE = 24e3;
 function splitWords(text) {
   return text.split(" ").filter(Boolean);
 }
-async function mapWordsToGroups(words, groups, lang, accent) {
+async function mapWordsToGroups(words, groups, lang2, accent) {
   const n2 = words.length;
   const map2 = new Array(n2);
   if (groups.length === n2) {
@@ -130812,7 +130823,7 @@ async function mapWordsToGroups(words, groups, lang, accent) {
   }
   const counts = [];
   for (const w3 of words) {
-    const p3 = await phonemizeFor(w3, lang, accent);
+    const p3 = await phonemizeFor(w3, lang2, accent);
     counts.push((p3.match(/\S+/g) || []).length);
   }
   const total = counts.reduce((a2, b3) => a2 + b3, 0);
@@ -130835,10 +130846,10 @@ async function mapWordsToGroups(words, groups, lang, accent) {
   }
   return map2;
 }
-async function synthesize({ model: model2, vocab, text, voice = "bm_fable", speed = 1, lang = "en" }) {
+async function synthesize({ model: model2, vocab, text, voice = "bm_fable", speed = 1, lang: lang2 = "en" }) {
   const accent = parseVoice(voice)[0].name[0] === "a" ? "a" : "b";
   const words = splitWords(text);
-  const phon = await phonemizeFor(text, lang, accent);
+  const phon = await phonemizeFor(text, lang2, accent);
   const ids = [0];
   const tokOfChar = new Int32Array(phon.length).fill(-1);
   for (let p3 = 0; p3 < phon.length && ids.length <= MAX_TOKENS; p3++) {
@@ -130849,7 +130860,7 @@ async function synthesize({ model: model2, vocab, text, voice = "bm_fable", spee
   }
   ids.push(0);
   const groups = [...phon.matchAll(/\S+/g)].map((m3) => [m3.index, m3.index + m3[0].length]);
-  const wordGroups = await mapWordsToGroups(words, groups, lang, accent);
+  const wordGroups = await mapWordsToGroups(words, groups, lang2, accent);
   const voiceData = await loadVoiceMix(voice);
   const n2 = Math.min(Math.max(ids.length - 2, 0), 509);
   const style = voiceData.slice(256 * n2, 256 * n2 + 256);
@@ -131093,9 +131104,9 @@ function toneChain(tone, speed = 1) {
     ([type, f0, g3, q3]) => type === "peak" && f0 <= 250 ? [type, f0, g3 * (1 - 0.5 * k4), q3] : type === "highshelf" ? [type, f0, g3 * (1 - k4), q3] : [type, f0, g3, q3]
   );
 }
-function shapeVoice(samples, rate, { tone = "warm", speed = 1, lang = "en", ownVoice = true } = {}) {
-  if (lang === "en" || ownVoice) return applyTone(samples, rate, tone, speed);
-  return applyTone(deEss(samples, rate), rate, LANG_TONES[lang] || LANG_TONES.other, speed);
+function shapeVoice(samples, rate, { tone = "warm", speed = 1, lang: lang2 = "en", ownVoice = true } = {}) {
+  if (lang2 === "en" || ownVoice) return applyTone(samples, rate, tone, speed);
+  return applyTone(deEss(samples, rate), rate, LANG_TONES[lang2] || LANG_TONES.other, speed);
 }
 function applyTone(samples, rate = 24e3, tone = "warm", speed = 1) {
   const chain = [...toneChain(tone, speed), ...clarityBoost(speed)];
@@ -131426,21 +131437,21 @@ function wordLanguage(word, mainLang) {
   const s3 = scriptLanguage(letters);
   if (s3) return s3;
   if (looksLikePinyin(letters)) return "zh-latn";
-  for (const [re2, lang] of LATIN_HINTS) if (re2.test(letters)) return lang;
+  for (const [re2, lang2] of LATIN_HINTS) if (re2.test(letters)) return lang2;
   return mainLang;
 }
 function splitByLanguage(text, mainLang = "en", hints = null) {
   const words = text.split(" ").filter(Boolean);
   const runs = [];
   for (const [k4, w3] of words.entries()) {
-    let lang = hints && hints[k4] || wordLanguage(w3, mainLang);
-    if (!lang) lang = runs.length ? runs[runs.length - 1].lang : mainLang;
-    const word = lang === "zh-latn" ? pinyinToNumbers(w3) : lang === "ru" && /[A-Za-z]/.test(w3) ? toCyrillic(w3) : w3;
+    let lang2 = hints && hints[k4] || wordLanguage(w3, mainLang);
+    if (!lang2) lang2 = runs.length ? runs[runs.length - 1].lang : mainLang;
+    const word = lang2 === "zh-latn" ? pinyinToNumbers(w3) : lang2 === "ru" && /[A-Za-z]/.test(w3) ? toCyrillic(w3) : w3;
     const last = runs[runs.length - 1];
-    if (last && last.lang === lang) {
+    if (last && last.lang === lang2) {
       last.text += " " + word;
       last.words++;
-    } else runs.push({ text: word, lang, words: 1 });
+    } else runs.push({ text: word, lang: lang2, words: 1 });
   }
   if (runs.length > 1 && !new RegExp("\\p{L}", "u").test(runs[0].text)) {
     runs[1].text = runs[0].text + " " + runs[1].text;
@@ -131539,8 +131550,8 @@ var isNode = typeof process !== "undefined" && !!process.versions?.node && typeo
 function voiceUrl(name, ext) {
   const m3 = /^([a-z]+)_([A-Z]+)-(.+)-([a-z_]+)$/.exec(name);
   if (!m3) throw new Error(`Piper: voice name "${name}" is not in the expected locale-speaker-quality form`);
-  const [, lang, region, speaker, quality] = m3;
-  return `${HF_BASE}${lang}/${lang}_${region}/${speaker}/${quality}/${name}${ext}`;
+  const [, lang2, region, speaker, quality] = m3;
+  return `${HF_BASE}${lang2}/${lang2}_${region}/${speaker}/${quality}/${name}${ext}`;
 }
 var defaultCacheP = null;
 async function getCache() {
@@ -131693,10 +131704,10 @@ function phonemesToIds(phonemes, idMap, missing) {
   if (eos !== void 0) ids.push(eos);
   return ids;
 }
-async function runModel(voice, ids, speed, lang, sid = 0) {
+async function runModel(voice, ids, speed, lang2, sid = 0) {
   const { config, session } = voice;
   const inf = config.inference || {};
-  const tune = { ...PIPER_TUNING.default, ...PIPER_TUNING[lang] || {} };
+  const tune = { ...PIPER_TUNING.default, ...PIPER_TUNING[lang2] || {} };
   const scales = Float32Array.from([tune.noise ?? inf.noise_scale ?? 0.667, (inf.length_scale ?? 1) / ((speed || 1) * (tune.speed || 1)), tune.noiseW ?? inf.noise_w ?? 0.8]);
   const feeds = {
     input: new Ge("int64", BigInt64Array.from(ids, (n2) => BigInt(n2)), [1, ids.length]),
@@ -131740,13 +131751,13 @@ function concatAudio(parts, gapSamples) {
   }
   return all;
 }
-async function piperSynthesize({ lang, text, phonemizeIpa, speed = 1, voiceName = null }) {
-  const name = voiceName || PIPER_VOICES[lang];
-  if (!name) throw new Error(`Piper: no voice for language "${lang}"`);
+async function piperSynthesize({ lang: lang2, text, phonemizeIpa, speed = 1, voiceName = null }) {
+  const name = voiceName || PIPER_VOICES[lang2];
+  if (!name) throw new Error(`Piper: no voice for language "${lang2}"`);
   if (typeof phonemizeIpa !== "function") throw new Error("Piper: a phonemizeIpa(text, espeakVoice) function is required");
   const voice = await loadVoice(name);
   const sid = parseInt(String(name).split("#")[1] || "0", 10) || 0;
-  const espeakVoice = voice.config.espeak?.voice || lang;
+  const espeakVoice = voice.config.espeak?.voice || lang2;
   const modelRate = voice.config.audio?.sample_rate || 22050;
   const missing = /* @__PURE__ */ new Set();
   const parts = [];
@@ -131757,7 +131768,7 @@ async function piperSynthesize({ lang, text, phonemizeIpa, speed = 1, voiceName 
     phonemeStrings.push(phonemes);
     const ids = phonemesToIds(phonemes, voice.idMap, missing);
     if (ids.length <= 3) continue;
-    parts.push(resampleHermite(await runModel(voice, ids, speed, lang, sid), modelRate, PIPER_SAMPLE_RATE));
+    parts.push(resampleHermite(await runModel(voice, ids, speed, lang2, sid), modelRate, PIPER_SAMPLE_RATE));
   }
   const audio = parts.length ? concatAudio(parts, Math.round(SENTENCE_GAP_SECONDS * PIPER_SAMPLE_RATE)) : new Float32Array(0);
   return { audio, sampleRate: PIPER_SAMPLE_RATE, phonemes: phonemeStrings.join(" "), missing: [...missing] };
@@ -131846,6 +131857,14 @@ var state = {
   // language codes Google said it has no such voice for
   lastProblem: ""
 };
+var fails = [];
+function failed(why) {
+  const now = Date.now();
+  while (fails.length && now - fails[0] > 10 * 6e4) fails.shift();
+  fails.push(now);
+  state.pauseUntil = now + (fails.length >= 2 ? 15 * 6e4 : 6e4);
+  state.lastProblem = why;
+}
 function syncUsage(saved) {
   const m3 = monthKey();
   if (state.usage.month !== m3) state.usage = { month: m3, chars: 0 };
@@ -131855,17 +131874,17 @@ function usageNow(saved) {
   syncUsage(saved);
   return { ...state.usage };
 }
-function speakerFor(settings2, lang) {
-  return settings2?.onlineVoiceByLang?.[lang || "en"] || settings2?.onlineVoice || "Sadaltager";
+function speakerFor(settings2, lang2) {
+  return settings2?.onlineVoiceByLang?.[lang2 || "en"] || settings2?.onlineVoice || "Sadaltager";
 }
-function onlineReady(settings2, lang, { ignoreLimit = false } = {}) {
+function onlineReady(settings2, lang2, { ignoreLimit = false } = {}) {
   if (!settings2?.onlineVoices || !settings2.googleKey) return false;
   if (settings2.googleKey === state.badKey) return false;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
   if (Date.now() < state.pauseUntil) return false;
-  const locale = ONLINE_LOCALES[lang || "en"];
+  const locale = ONLINE_LOCALES[lang2 || "en"];
   if (!locale) return false;
-  if (state.missing.has(locale + ":" + speakerFor(settings2, lang))) return false;
+  if (state.missing.has(locale + ":" + speakerFor(settings2, lang2))) return false;
   syncUsage(settings2.onlineUsage);
   return ignoreLimit || state.usage.chars < (settings2.onlineLimit || STOP_AT);
 }
@@ -131896,10 +131915,10 @@ function wavToFloat(bytes) {
   for (let i3 = 0; i3 < n2; i3++) out[i3] = v3.getInt16(i3 * 2, true) / 32768;
   return { audio: out, rate };
 }
-async function onlineSynthesize({ text, lang, settings: settings2, speakingRate = 1, onUsage, ignoreLimit = false }) {
-  if (!onlineReady(settings2, lang, { ignoreLimit })) return null;
-  const locale = ONLINE_LOCALES[lang || "en"];
-  const speaker = speakerFor(settings2, lang);
+async function onlineSynthesize({ text, lang: lang2, settings: settings2, speakingRate = 1, onUsage, ignoreLimit = false }) {
+  if (!onlineReady(settings2, lang2, { ignoreLimit })) return null;
+  const locale = ONLINE_LOCALES[lang2 || "en"];
+  const speaker = speakerFor(settings2, lang2);
   const body = {
     input: { text },
     voice: { languageCode: locale, name: `${locale}-Chirp3-HD-${speaker}` },
@@ -131916,8 +131935,7 @@ async function onlineSynthesize({ text, lang, settings: settings2, speakingRate 
       signal: ctl.signal
     });
   } catch {
-    state.pauseUntil = Date.now() + 6e4;
-    state.lastProblem = "Couldn't reach Google, so Murmur's own voice is reading.";
+    failed("Couldn't reach Google, so Murmur's own voice is reading.");
     return null;
   } finally {
     clearTimeout(timer);
@@ -131931,17 +131949,16 @@ async function onlineSynthesize({ text, lang, settings: settings2, speakingRate 
     if (res.status === 400 && /voice|language/i.test(msg)) {
       state.missing.add(locale + ":" + speaker);
       state.lastProblem = "Google has no " + speaker + " voice for this language: " + msg;
-      if (settings2.onlineVoiceByLang?.[lang || "en"]) {
+      if (settings2.onlineVoiceByLang?.[lang2 || "en"]) {
         const by = { ...settings2.onlineVoiceByLang };
-        delete by[lang || "en"];
-        return onlineSynthesize({ text, lang, settings: { ...settings2, onlineVoiceByLang: by }, speakingRate, onUsage, ignoreLimit });
+        delete by[lang2 || "en"];
+        return onlineSynthesize({ text, lang: lang2, settings: { ...settings2, onlineVoiceByLang: by }, speakingRate, onUsage, ignoreLimit });
       }
     } else if (res.status === 400 || res.status === 401 || res.status === 403) {
       state.badKey = settings2.googleKey;
       state.lastProblem = "Google did not accept the key: " + (msg || res.status);
     } else {
-      state.pauseUntil = Date.now() + 6e4;
-      state.lastProblem = "Google was busy, so Murmur's own voice is reading for a minute.";
+      failed("Google was busy, so Murmur's own voice is reading for now.");
     }
     return null;
   }
@@ -131954,10 +131971,11 @@ async function onlineSynthesize({ text, lang, settings: settings2, speakingRate 
   syncUsage(settings2.onlineUsage);
   state.usage.chars += text.length;
   state.lastProblem = "";
+  fails.length = 0;
   onUsage?.({ month: state.usage.month, add: text.length });
   return { audio, chars: text.length };
 }
-async function testOnlineVoice(key, speaker = "Charon", lang = "en") {
+async function testOnlineVoice(key, speaker = "Charon", lang2 = "en") {
   const s3 = { onlineVoices: true, googleKey: key, onlineVoice: speaker, onlineVoiceByLang: null, onlineUsage: null };
   state.badKey = "";
   state.pauseUntil = 0;
@@ -131976,8 +131994,8 @@ async function testOnlineVoice(key, speaker = "Charon", lang = "en") {
     zh: "\u4F60\u597D\u3002\u8FD9\u662F\u6211\u7528\u4E2D\u6587\u6717\u8BFB\u65F6\u7684\u58F0\u97F3\u3002",
     hi: "\u0928\u092E\u0938\u094D\u0924\u0947\u0964 \u091C\u092C \u092E\u0948\u0902 \u0939\u093F\u0902\u0926\u0940 \u092E\u0947\u0902 \u092A\u0922\u093C\u0924\u093E \u0939\u0942\u0901 \u0924\u094B \u092E\u0947\u0930\u0940 \u0906\u0935\u093E\u091C\u093C \u0910\u0938\u0940 \u0932\u0917\u0924\u0940 \u0939\u0948\u0964",
     el: "\u0393\u03B5\u03B9\u03B1 \u03C3\u03B1\u03C2. \u0388\u03C4\u03C3\u03B9 \u03B1\u03BA\u03BF\u03CD\u03B3\u03B5\u03C4\u03B1\u03B9 \u03B7 \u03C6\u03C9\u03BD\u03AE \u03BC\u03BF\u03C5 \u03CC\u03C4\u03B1\u03BD \u03B4\u03B9\u03B1\u03B2\u03AC\u03B6\u03C9 \u03B5\u03BB\u03BB\u03B7\u03BD\u03B9\u03BA\u03AC."
-  }[lang] || "Hello.";
-  const r2 = await onlineSynthesize({ text: line, lang, settings: s3, ignoreLimit: true });
+  }[lang2] || "Hello.";
+  const r2 = await onlineSynthesize({ text: line, lang: lang2, settings: s3, ignoreLimit: true });
   if (!r2) return { ok: false, problem: state.lastProblem || "No answer from Google." };
   return { ok: true, audio: r2.audio, chars: r2.chars };
 }
@@ -131985,6 +132003,7 @@ async function testOnlineVoice(key, speaker = "Charon", lang = "en") {
 // src/engine.js
 var PLAIN_MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
 var LOOKAHEAD = 3;
+var LOOKAHEAD_ONLINE = 8;
 var KEEP_BEHIND = 3;
 var SAMPLE_RATE2 = 24e3;
 function spreadWords(text, audio) {
@@ -132211,21 +132230,21 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     buf.copyToChannel(audio instanceof Float32Array ? audio : Float32Array.from(audio), 0);
     return buf;
   }
-  function voiceFor(lang, settings2) {
-    if (!lang || lang === "en") return settings2.voice;
-    const v3 = settings2.langVoices?.[lang] || DEFAULTS.langVoices[lang] || "same";
+  function voiceFor(lang2, settings2) {
+    if (!lang2 || lang2 === "en") return settings2.voice;
+    const v3 = settings2.langVoices?.[lang2] || DEFAULTS.langVoices[lang2] || "same";
     return v3 === "same" ? settings2.voice : v3;
   }
-  async function speakRun(text, settings2, lang) {
-    const foreign = lang && lang !== "en";
-    const voice = foreign ? voiceFor(lang, settings2) : settings2.voice;
+  async function speakRun(text, settings2, lang2) {
+    const foreign = lang2 && lang2 !== "en";
+    const voice = foreign ? voiceFor(lang2, settings2) : settings2.voice;
     const ownVoice = voice === settings2.voice;
     const f3 = ownVoice && !foreign ? depthFactor(settings2.depth) : 1;
-    const wanted = foreign ? Math.min(settings2.speed || 1, LANG_SPEED_CAP[lang] ?? FOREIGN_SPEED_CAP) : settings2.speed || 1;
+    const wanted = foreign ? Math.min(settings2.speed || 1, LANG_SPEED_CAP[lang2] ?? FOREIGN_SPEED_CAP) : settings2.speed || 1;
     const { modelSpeed, squeeze } = splitSpeed(wanted);
-    const opts = { voice, speed: modelSpeed / f3, lang: lang || "en" };
+    const opts = { voice, speed: modelSpeed / f3, lang: lang2 || "en" };
     let r2;
-    const online = await onlineSynthesize({ text, lang: lang || "en", settings: settings2, speakingRate: modelSpeed, onUsage: (usage) => emit("online-usage", { usage }) }).catch(() => null);
+    const online = await onlineSynthesize({ text, lang: lang2 || "en", settings: settings2, speakingRate: modelSpeed, onUsage: (usage) => emit("online-usage", { usage }) }).catch(() => null);
     if (online && online.audio.length > 100) {
       r2 = { audio: online.audio, ...spreadWords(text, online.audio) };
       if (squeeze > 1.01) {
@@ -132235,13 +132254,14 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       r2.audio = matchLoudness(r2.audio, SAMPLE_RATE2);
       return r2;
     }
-    const piperName = voice.startsWith("piper:") ? voice.slice(6) : foreign && ownVoice && PIPER_VOICES[lang] ? PIPER_VOICES[lang] : null;
+    await ensureModel();
+    const piperName = voice.startsWith("piper:") ? voice.slice(6) : foreign && ownVoice && PIPER_VOICES[lang2] ? PIPER_VOICES[lang2] : null;
     if (piperName) {
-      const p3 = await piperSynthesize({ lang, text, phonemizeIpa: rawIpa, speed: modelSpeed, voiceName: piperName });
-      const lift = PIPER_TUNING[lang]?.pitch;
+      const p3 = await piperSynthesize({ lang: lang2, text, phonemizeIpa: rawIpa, speed: modelSpeed, voiceName: piperName });
+      const lift = PIPER_TUNING[lang2]?.pitch;
       if (lift && lift !== 1) p3.audio = pitchDown(p3.audio, lift);
       r2 = { audio: p3.audio, ...spreadWords(text, p3.audio) };
-      if (r2.audio && r2.audio.length > 100) r2.audio = matchLoudness(shapeVoice(r2.audio, SAMPLE_RATE2, { tone: settings2.tone || "natural", speed: wanted, lang, ownVoice: false }), SAMPLE_RATE2);
+      if (r2.audio && r2.audio.length > 100) r2.audio = matchLoudness(shapeVoice(r2.audio, SAMPLE_RATE2, { tone: settings2.tone || "natural", speed: wanted, lang: lang2, ownVoice: false }), SAMPLE_RATE2);
       return r2;
     }
     if (st2.timed) {
@@ -132267,14 +132287,14 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
           r2.ends = r2.ends?.map(q3.map);
         }
       }
-      r2.audio = shapeVoice(r2.audio, SAMPLE_RATE2, { tone: settings2.tone || "natural", speed: wanted, lang: lang || "en", ownVoice: ownVoice && !foreign ? true : !foreign });
+      r2.audio = shapeVoice(r2.audio, SAMPLE_RATE2, { tone: settings2.tone || "natural", speed: wanted, lang: lang2 || "en", ownVoice: ownVoice && !foreign ? true : !foreign });
       if (foreign) r2.audio = matchLoudness(r2.audio, SAMPLE_RATE2);
     }
     return r2;
   }
-  async function speak(text, settings2, breakKind = "sentence", lang = "en") {
-    const main = (typeof lang === "object" ? lang?.main : lang) || "en";
-    const hints = typeof lang === "object" ? lang?.words : null;
+  async function speak(text, settings2, breakKind = "sentence", lang2 = "en") {
+    const main = (typeof lang2 === "object" ? lang2?.main : lang2) || "en";
+    const hints = typeof lang2 === "object" ? lang2?.words : null;
     const runs = settings2.autoLanguage === false ? [{ text, lang: main, words: text.split(" ").filter(Boolean).length }] : splitByLanguage(text, main, hints);
     const parts = [];
     for (const run2 of runs) {
@@ -132358,11 +132378,16 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       emit(type, data2);
     };
   }
-  const nearPlaying = (i3) => i3 >= st2.index - KEEP_BEHIND && i3 <= st2.index + LOOKAHEAD;
+  const ahead = () => st2.settings.onlineVoices && st2.settings.googleKey ? LOOKAHEAD_ONLINE : LOOKAHEAD;
+  const onlineFirst = (i3) => {
+    const l2 = st2.langs[i3];
+    return onlineReady(st2.settings, (typeof l2 === "object" ? l2?.main : l2) || "en");
+  };
+  const nearPlaying = (i3) => i3 >= st2.index - KEEP_BEHIND && i3 <= st2.index + ahead();
   async function generate(i3, v3) {
     if (v3 !== st2.genVersion || !nearPlaying(i3)) return null;
     const text = st2.sentences[i3];
-    await ensureModel();
+    if (!onlineFirst(i3)) await ensureModel();
     if (v3 !== st2.genVersion) return null;
     const t0 = performance.now();
     let r2;
@@ -132379,7 +132404,7 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       }
     }
     const ms3 = Math.round(performance.now() - t0);
-    emit("perf", { index: i3, ms: ms3, audioMs: Math.round((r2.audio?.length || 0) / SAMPLE_RATE2 * 1e3) });
+    emit("perf", { index: i3, ms: ms3, audioMs: Math.round((r2.audio?.length || 0) / SAMPLE_RATE2 * 1e3), online: onlineFirst(i3) });
     return { buf: toBuffer(r2.audio), starts: r2.starts, ends: r2.ends };
   }
   function getItem(i3) {
@@ -132414,7 +132439,7 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     for (const k4 of st2.buffers.keys()) if (!nearPlaying(k4)) st2.buffers.delete(k4);
   }
   function prefetch(from) {
-    for (let k4 = 1; k4 <= LOOKAHEAD; k4++) {
+    for (let k4 = 1, n2 = ahead(); k4 <= n2; k4++) {
       const j2 = from + k4;
       if (j2 < st2.sentences.length) getItem(j2).catch(() => {
       });
@@ -132551,11 +132576,11 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       st2.genVersion++;
       st2.index = startIndex;
       st2.word = -1;
-      const ready = modelReady();
+      const ready = modelReady() || onlineFirst(startIndex);
       setStatus2(ready ? "buffering" : "loading", ready ? "Starting\u2026" : "Getting the voice ready\u2026");
       const token2 = st2.playToken;
       try {
-        await ensureModel();
+        if (!onlineFirst(startIndex)) await ensureModel();
       } catch (e2) {
         setStatus2("error", "Could not load the voice: " + String(e2?.message || e2));
         return;
@@ -132643,18 +132668,18 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     // ---- used inside the helper (voice-worker.js) ----
     async makeReady(settings2) {
       helperSettings(settings2);
-      await ensureModel();
+      if (!onlineReady(st2.settings, lang || "en")) await ensureModel();
       return { engine: st2.engine };
     },
-    async makeOne(text, settings2, breakKind, lang) {
+    async makeOne(text, settings2, breakKind, lang2) {
       helperSettings(settings2);
       await ensureModel();
       try {
-        return await speak(text, st2.settings, breakKind, lang);
+        return await speak(text, st2.settings, breakKind, lang2);
       } catch (e2) {
         if (!isGpuError(e2)) throw e2;
         await recover(e2);
-        return await speak(text, st2.settings, breakKind, lang);
+        return await speak(text, st2.settings, breakKind, lang2);
       }
     },
     dropVoice() {
@@ -132707,7 +132732,7 @@ function startVoiceHelper(workerUrl, wasmPaths) {
     },
     // set by the engine
     ready: (settings2) => ask({ type: "ready", settings: settings2 }),
-    make: (text, settings2, breakKind, lang) => ask({ type: "make", text, settings: settings2, breakKind, lang }).then((m3) => ({ audio: m3.audio, starts: m3.starts, ends: m3.ends })),
+    make: (text, settings2, breakKind, lang2) => ask({ type: "make", text, settings: settings2, breakKind, lang: lang2 }).then((m3) => ({ audio: m3.audio, starts: m3.starts, ends: m3.ends })),
     release: () => worker.postMessage({ type: "release" })
   };
   function ask(msg) {
@@ -132814,11 +132839,13 @@ var ONE2 = `(?:see |see also |e\\.g\\.,? |cf\\. )?${NAME},? \\d{4}[a-z]?(?:, pp?
 var PAREN = new RegExp(`\\s?\\((?:${ONE2})(?:; ?(?:${ONE2}))*\\)`, "gu");
 var SUPERSCRIPT = /[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:[,⁻–][⁰¹²³⁴⁵⁶⁷⁸⁹]+)*/g;
 var URLS = /\b(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)\]'’”]|\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/gi;
+var LINK_NOTES = /\s?[(\[]?\s*(?:(?:this )?(?:link )?opens? (?:in )?(?:a )?new (?:browser )?(?:tab|window)|(?:link is )?external(?: link)?(?= *[)\]])|opens? (?:in )?(?:a )?(?:new|separate|external) (?:site|website|page))\s*[)\]]?/gi;
 function skipRanges(text, o3 = {}) {
   const res = [];
   const add = (re2) => {
     for (const m3 of text.matchAll(re2)) if (m3[0]) res.push([m3.index, m3.index + m3[0].length]);
   };
+  add(LINK_NOTES);
   if (o3.skipCitations) {
     add(BRACKET);
     add(PAREN);
@@ -148644,18 +148671,18 @@ var TextLayer = class _TextLayer {
     }
     this.#canvasContexts.clear();
   }
-  static #getCtx(lang = null) {
-    let ctx = this.#canvasContexts.get(lang ||= "");
+  static #getCtx(lang2 = null) {
+    let ctx = this.#canvasContexts.get(lang2 ||= "");
     if (!ctx) {
       const canvas = document.createElement("canvas");
       canvas.style.cssText = "position:absolute;top:0;left:0;width:0;height:0;display:none;letter-spacing:normal;word-spacing:normal";
-      canvas.lang = lang;
+      canvas.lang = lang2;
       document.body.append(canvas);
       ctx = canvas.getContext("2d", {
         alpha: false,
         willReadFrequently: true
       });
-      this.#canvasContexts.set(lang, ctx);
+      this.#canvasContexts.set(lang2, ctx);
       this.#canvasCtxFonts.set(ctx, {
         size: 0,
         family: ""
@@ -148691,12 +148718,12 @@ var TextLayer = class _TextLayer {
     this.#minFontSize = div.getBoundingClientRect().height;
     div.remove();
   }
-  static #getAscent(fontFamily, style, lang) {
+  static #getAscent(fontFamily, style, lang2) {
     const cachedAscent = this.#ascentCache.get(fontFamily);
     if (cachedAscent) {
       return cachedAscent;
     }
-    const ctx = this.#getCtx(lang);
+    const ctx = this.#getCtx(lang2);
     this.#ensureCtxFont(ctx, DEFAULT_FONT_SIZE, fontFamily);
     const metrics = ctx.measureText("");
     const ascent = metrics.fontBoundingBoxAscent;
@@ -158743,15 +158770,15 @@ var SignatureExtractor = class {
   static #guessThreshold(histogram) {
     let i3;
     let M4 = -Infinity;
-    let L2 = -Infinity;
+    let L3 = -Infinity;
     const min2 = histogram.findIndex((v3) => v3 !== 0);
     let pos = min2;
     let spos = min2;
     for (i3 = min2; i3 < 256; i3++) {
       const v3 = histogram[i3];
       if (v3 > M4) {
-        if (i3 - pos > L2) {
-          L2 = i3 - pos;
+        if (i3 - pos > L3) {
+          L3 = i3 - pos;
           spos = i3 - 1;
         }
         M4 = v3;
@@ -163566,7 +163593,7 @@ async function loadFile(file) {
 function loadLocalUrl(src) {
   setStatus("loading", "Opening the file from your computer");
   const name = decodeURIComponent(src.split(/[?#]/)[0].split("/").pop() || "document");
-  const failed = () => {
+  const failed2 = () => {
     const allowed = isExt2 && chrome.extension?.isAllowedFileSchemeAccess;
     const say = (ok) => setStatus(
       "error",
@@ -163579,15 +163606,15 @@ function loadLocalUrl(src) {
   x2.open("GET", src);
   x2.responseType = "blob";
   x2.onload = () => {
-    if (!x2.response || !x2.response.size) return failed();
+    if (!x2.response || !x2.response.size) return failed2();
     const type = /\.pdf$/i.test(name) ? "application/pdf" : x2.response.type || "";
     loadFile(new File([x2.response], name, { type }));
   };
-  x2.onerror = failed;
+  x2.onerror = failed2;
   try {
     x2.send();
   } catch {
-    failed();
+    failed2();
   }
 }
 async function loadUrl(src) {

@@ -77,11 +77,13 @@
   var PAREN = new RegExp(`\\s?\\((?:${ONE})(?:; ?(?:${ONE}))*\\)`, "gu");
   var SUPERSCRIPT = /[⁰¹²³⁴⁵⁶⁷⁸⁹]+(?:[,⁻–][⁰¹²³⁴⁵⁶⁷⁸⁹]+)*/g;
   var URLS = /\b(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)\]'’”]|\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/gi;
+  var LINK_NOTES = /\s?[(\[]?\s*(?:(?:this )?(?:link )?opens? (?:in )?(?:a )?new (?:browser )?(?:tab|window)|(?:link is )?external(?: link)?(?= *[)\]])|opens? (?:in )?(?:a )?(?:new|separate|external) (?:site|website|page))\s*[)\]]?/gi;
   function skipRanges(text, o = {}) {
     const res = [];
     const add = (re) => {
       for (const m of text.matchAll(re)) if (m[0]) res.push([m.index, m.index + m[0].length]);
     };
+    add(LINK_NOTES);
     if (o.skipCitations) {
       add(BRACKET);
       add(PAREN);
@@ -526,6 +528,7 @@
     const SOFT_TAGS = /* @__PURE__ */ new Set(["ASIDE", "NAV", "DIALOG", "MENU"]);
     function skipReason(el) {
       const tag = el.tagName;
+      if (/^murmur-/.test(el.id || "") || el.classList?.contains("murmur-read")) return "murmur";
       const asked = wanted.length && wanted.some((w) => w === el || w.contains(el));
       const easy = asked || relaxed && tag === "ASIDE";
       if (SKIP_TAGS.has(tag) && !(easy && SOFT_TAGS.has(tag))) return "tag";
