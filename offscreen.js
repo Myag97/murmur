@@ -2511,8 +2511,8 @@ Originally allocated`);
         var getExecutableName = () => thisProgram || "./this.program";
         var getEnvStrings = () => {
           if (!getEnvStrings.strings) {
-            var lang2 = (typeof navigator == "object" && navigator.languages && navigator.languages[0] || "C").replace("-", "_") + ".UTF-8";
-            var env3 = { "USER": "web_user", "LOGNAME": "web_user", "PATH": "/", "PWD": "/", "HOME": "/home/web_user", "LANG": lang2, "_": getExecutableName() };
+            var lang = (typeof navigator == "object" && navigator.languages && navigator.languages[0] || "C").replace("-", "_") + ".UTF-8";
+            var env3 = { "USER": "web_user", "LOGNAME": "web_user", "PATH": "/", "PWD": "/", "HOME": "/home/web_user", "LANG": lang, "_": getExecutableName() };
             for (var x2 in ENV) {
               if (ENV[x2] === void 0) delete env3[x2];
               else env3[x2] = ENV[x2];
@@ -71421,8 +71421,8 @@ var BaseLanguageIdentificationModel = class _BaseLanguageIdentificationModel {
    *
    * Notice: ISO 639 provides two and three-character codes for representing names of languages. ISO 3166 provides two and three-character codes for representing names of countries.
    */
-  static normalizeIdentifyLang(lang2) {
-    return languages[lang2];
+  static normalizeIdentifyLang(lang) {
+    return languages[lang];
   }
   constructor(options) {
     const { getFastTextModule: getFastTextModule2, wasmPath, modelPath } = options;
@@ -71632,14 +71632,14 @@ async function load() {
     raw = JSON.parse(await readFile2(new URL("../data/words/words.json", import.meta.url), "utf8"));
   }
   const freq = {};
-  for (const [lang2, v3] of Object.entries(raw)) {
+  for (const [lang, v3] of Object.entries(raw)) {
     if (!v3 || !Array.isArray(v3.b)) continue;
     const m3 = /* @__PURE__ */ new Map();
     v3.b.forEach((b3, i3) => {
       const per = 2 ** (b3 / 2) / 100;
       for (const w3 of v3.w[i3].split(" ")) m3.set(w3, per);
     });
-    freq[lang2] = m3;
+    freq[lang] = m3;
   }
   return { freq, loan: new Set(String(raw.loan || "").split(" ")) };
 }
@@ -71655,7 +71655,7 @@ var PARTICLES = /* @__PURE__ */ new Set(["de", "la", "le", "du", "des", "del", "
 var LATIN = new Set("prima facie facto jure bono bona fide vice versa hoc status quo alia inter circa via versus sic ergo vide infra supra ibid ibidem habeas corpus mens rea modus operandi vivendi alma mater persona grata absentia quid carpe diem causa mortis res ipsa loquitur ratio decidendi obiter dictum dicta stare decisis certiorari mandamus amicus curiae ultra vires intra locus standi sui generis juris ex parte post ante mortem tempore lite pendente nisi prius subpoena affidavit verbatim passim idem opus magnum cum laude summa magna erga omnes mutatis mutandis ceteris paribus pari passu per capita annum diem cent contra bonos mores terra nullius incognita".split(" "));
 var GREETINGS = new Set("oui merci bonjour bonsoir adieu voil\xE0 salut allez alors monsieur madame mademoiselle gracias adi\xF3s adios hola s\xED bueno vamos se\xF1or se\xF1ora se\xF1orita ciao grazie prego signore signora danke bitte nein obrigado obrigada".split(" "));
 var RATIO = 12;
-function freqOf(m3, w3, lang2) {
+function freqOf(m3, w3, lang) {
   if (!m3) return 0;
   const direct = m3.get(w3) || 0;
   if (w3.includes("-")) {
@@ -71671,7 +71671,7 @@ function freqOf(m3, w3, lang2) {
   if (direct) return direct;
   const q2 = w3.indexOf("'");
   if (q2 > 0) {
-    if (lang2 === "en") return m3.get(w3.slice(0, q2)) || 0;
+    if (lang === "en") return m3.get(w3.slice(0, q2)) || 0;
     const pre = m3.get(w3.slice(0, q2 + 1));
     const rest = w3.slice(q2 + 1);
     if (pre && (!rest || m3.get(rest))) return Math.min(pre, rest ? m3.get(rest) : pre);
@@ -71714,12 +71714,12 @@ function tokens(text) {
   if (out.length) out[out.length - 1].end = true;
   return out;
 }
-function runsFor(toks, lang2, main, d3) {
-  const L3 = d3.freq[lang2];
+function runsFor(toks, lang, main, d3) {
+  const L3 = d3.freq[lang];
   const M4 = d3.freq[main];
   const kind = toks.map((t2) => {
     if (!t2.core) return { k: "gap" };
-    const fL = freqOf(L3, t2.lower, lang2);
+    const fL = freqOf(L3, t2.lower, lang);
     if (!fL || main === "en" && LATIN.has(t2.lower)) return { k: "none" };
     const fM = freqOf(M4, t2.lower, main);
     let sure = fL >= RATIO * fM && fL >= 0.3;
@@ -71782,7 +71782,7 @@ function runsFor(toks, lang2, main, d3) {
         ok = alone && allSure && (distinct.size >= 2 || greeting);
       }
       if (ok && main !== "en" && strong < 2 && !(alone && (words >= 2 || kind[a2].fL >= 100))) ok = false;
-      if (ok) runs.push({ lang: lang2, a: a2, b: b3, strong, words, score });
+      if (ok) runs.push({ lang, a: a2, b: b3, strong, words, score });
     }
     i3 = j2;
   }
@@ -71798,11 +71798,11 @@ function labelled(toks, main, d3) {
   const E2 = d3.freq[main];
   const out = [];
   for (let i3 = 0; i3 + 1 < toks.length; i3++) {
-    const lang2 = toks[i3].label ? NAMES.get(toks[i3].lower) : null;
-    if (!lang2 || lang2 === main) continue;
-    const X2 = d3.freq[lang2];
+    const lang = toks[i3].label ? NAMES.get(toks[i3].lower) : null;
+    if (!lang || lang === main) continue;
+    const X2 = d3.freq[lang];
     const fM = (t2) => freqOf(E2, t2.lower, main);
-    const fX = (t2) => X2 ? freqOf(X2, t2.lower, lang2) : 0;
+    const fX = (t2) => X2 ? freqOf(X2, t2.lower, lang) : 0;
     const foreign = (t2) => !!t2.core && (X2 ? fX(t2) > 0 && fX(t2) >= RATIO * fM(t2) : fM(t2) === 0);
     const a2 = i3 + 1;
     if (!toks[a2].core || toks[a2].opens) continue;
@@ -71817,7 +71817,7 @@ function labelled(toks, main, d3) {
       if (foreign(next)) proof = true;
     }
     if (!proof) continue;
-    out.push({ lang: lang2, a: a2, b: b3 });
+    out.push({ lang, a: a2, b: b3 });
     i3 = b3;
   }
   return out;
@@ -71837,7 +71837,7 @@ async function tagPhrases(texts, bases, docMain = null) {
     if (labels.length) main = docMain;
     if (!PHRASE_LANGS.includes(main) || !d3.freq[main]) return null;
     let all = [];
-    for (const lang2 of main === "en" ? PHRASE_LANGS : ["en"]) if (lang2 !== main && d3.freq[lang2]) all = all.concat(runsFor(toks, lang2, main, d3));
+    for (const lang of main === "en" ? PHRASE_LANGS : ["en"]) if (lang !== main && d3.freq[lang]) all = all.concat(runsFor(toks, lang, main, d3));
     return all.length || labels.length ? { toks, runs: all, labels, main } : null;
   });
   const lean = {};
@@ -71953,17 +71953,17 @@ async function tagSentences(items, { pageLang = null, phrases = true } = {}) {
   const langs = new Array(items.length).fill(main);
   let prevBlock = main;
   for (const b3 of blocks) {
-    let lang2;
-    if (b3.attr && SUPPORTED.includes(b3.attr) && b3.attr !== pageLang) lang2 = b3.attr;
-    else lang2 = await judge(b3.text, main, [prevBlock]);
-    prevBlock = lang2;
+    let lang;
+    if (b3.attr && SUPPORTED.includes(b3.attr) && b3.attr !== pageLang) lang = b3.attr;
+    else lang = await judge(b3.text, main, [prevBlock]);
+    prevBlock = lang;
     if (b3.items.length === 1) {
-      langs[b3.items[0]] = lang2;
+      langs[b3.items[0]] = lang;
       continue;
     }
-    let prev = lang2;
+    let prev = lang;
     for (const i3 of b3.items) {
-      langs[i3] = await judge(items[i3].text, lang2, [prev, main]);
+      langs[i3] = await judge(items[i3].text, lang, [prev, main]);
       prev = langs[i3];
     }
   }
@@ -96855,11 +96855,11 @@ async function rawIpa(text, espeakVoice) {
   }
   return e2.synthesize_ipa(text).ipa || "";
 }
-async function phonemizeFor(text, lang2 = "en", accent = "b") {
-  if (!lang2 || lang2 === "en" || !LANGS[lang2]) return phonemizeEnglish(text, accent);
-  if (lang2 === "zh" || lang2 === "zh-latn") return phonemizeChinese(text, lang2 === "zh-latn");
+async function phonemizeFor(text, lang = "en", accent = "b") {
+  if (!lang || lang === "en" || !LANGS[lang]) return phonemizeEnglish(text, accent);
+  if (lang === "zh" || lang === "zh-latn") return phonemizeChinese(text, lang === "zh-latn");
   const { e: e2, byLang } = await getEspeak();
-  const wanted = [].concat(LANGS[lang2].espeak);
+  const wanted = [].concat(LANGS[lang].espeak);
   const id3 = wanted.map((w3) => byLang.get(w3)).find(Boolean) || wanted[0];
   if (currentVoice !== id3) {
     e2.set_voice(id3);
@@ -96908,7 +96908,7 @@ var SAMPLE_RATE = 24e3;
 function splitWords(text) {
   return text.split(" ").filter(Boolean);
 }
-async function mapWordsToGroups(words, groups, lang2, accent) {
+async function mapWordsToGroups(words, groups, lang, accent) {
   const n2 = words.length;
   const map2 = new Array(n2);
   if (groups.length === n2) {
@@ -96917,7 +96917,7 @@ async function mapWordsToGroups(words, groups, lang2, accent) {
   }
   const counts = [];
   for (const w3 of words) {
-    const p3 = await phonemizeFor(w3, lang2, accent);
+    const p3 = await phonemizeFor(w3, lang, accent);
     counts.push((p3.match(/\S+/g) || []).length);
   }
   const total = counts.reduce((a2, b3) => a2 + b3, 0);
@@ -96940,10 +96940,10 @@ async function mapWordsToGroups(words, groups, lang2, accent) {
   }
   return map2;
 }
-async function synthesize({ model: model2, vocab, text, voice = "bm_fable", speed = 1, lang: lang2 = "en" }) {
+async function synthesize({ model: model2, vocab, text, voice = "bm_fable", speed = 1, lang = "en" }) {
   const accent = parseVoice(voice)[0].name[0] === "a" ? "a" : "b";
   const words = splitWords(text);
-  const phon = await phonemizeFor(text, lang2, accent);
+  const phon = await phonemizeFor(text, lang, accent);
   const ids = [0];
   const tokOfChar = new Int32Array(phon.length).fill(-1);
   for (let p3 = 0; p3 < phon.length && ids.length <= MAX_TOKENS; p3++) {
@@ -96954,7 +96954,7 @@ async function synthesize({ model: model2, vocab, text, voice = "bm_fable", spee
   }
   ids.push(0);
   const groups = [...phon.matchAll(/\S+/g)].map((m3) => [m3.index, m3.index + m3[0].length]);
-  const wordGroups = await mapWordsToGroups(words, groups, lang2, accent);
+  const wordGroups = await mapWordsToGroups(words, groups, lang, accent);
   const voiceData = await loadVoiceMix(voice);
   const n2 = Math.min(Math.max(ids.length - 2, 0), 509);
   const style = voiceData.slice(256 * n2, 256 * n2 + 256);
@@ -97192,9 +97192,9 @@ function toneChain(tone, speed = 1) {
     ([type, f0, g3, q2]) => type === "peak" && f0 <= 250 ? [type, f0, g3 * (1 - 0.5 * k4), q2] : type === "highshelf" ? [type, f0, g3 * (1 - k4), q2] : [type, f0, g3, q2]
   );
 }
-function shapeVoice(samples, rate, { tone = "warm", speed = 1, lang: lang2 = "en", ownVoice = true } = {}) {
-  if (lang2 === "en" || ownVoice) return applyTone(samples, rate, tone, speed);
-  return applyTone(deEss(samples, rate), rate, LANG_TONES[lang2] || LANG_TONES.other, speed);
+function shapeVoice(samples, rate, { tone = "warm", speed = 1, lang = "en", ownVoice = true } = {}) {
+  if (lang === "en" || ownVoice) return applyTone(samples, rate, tone, speed);
+  return applyTone(deEss(samples, rate), rate, LANG_TONES[lang] || LANG_TONES.other, speed);
 }
 function applyTone(samples, rate = 24e3, tone = "warm", speed = 1) {
   const chain = [...toneChain(tone, speed), ...clarityBoost(speed)];
@@ -97484,21 +97484,21 @@ function wordLanguage(word, mainLang) {
   const s3 = scriptLanguage(letters);
   if (s3) return s3;
   if (looksLikePinyin(letters)) return "zh-latn";
-  for (const [re2, lang2] of LATIN_HINTS) if (re2.test(letters)) return lang2;
+  for (const [re2, lang] of LATIN_HINTS) if (re2.test(letters)) return lang;
   return mainLang;
 }
 function splitByLanguage(text, mainLang = "en", hints = null) {
   const words = text.split(" ").filter(Boolean);
   const runs = [];
   for (const [k4, w3] of words.entries()) {
-    let lang2 = hints && hints[k4] || wordLanguage(w3, mainLang);
-    if (!lang2) lang2 = runs.length ? runs[runs.length - 1].lang : mainLang;
-    const word = lang2 === "zh-latn" ? pinyinToNumbers(w3) : lang2 === "ru" && /[A-Za-z]/.test(w3) ? toCyrillic(w3) : w3;
+    let lang = hints && hints[k4] || wordLanguage(w3, mainLang);
+    if (!lang) lang = runs.length ? runs[runs.length - 1].lang : mainLang;
+    const word = lang === "zh-latn" ? pinyinToNumbers(w3) : lang === "ru" && /[A-Za-z]/.test(w3) ? toCyrillic(w3) : w3;
     const last = runs[runs.length - 1];
-    if (last && last.lang === lang2) {
+    if (last && last.lang === lang) {
       last.text += " " + word;
       last.words++;
-    } else runs.push({ text: word, lang: lang2, words: 1 });
+    } else runs.push({ text: word, lang, words: 1 });
   }
   if (runs.length > 1 && !new RegExp("\\p{L}", "u").test(runs[0].text)) {
     runs[1].text = runs[0].text + " " + runs[1].text;
@@ -97597,8 +97597,8 @@ var isNode = typeof process !== "undefined" && !!process.versions?.node && typeo
 function voiceUrl(name, ext) {
   const m3 = /^([a-z]+)_([A-Z]+)-(.+)-([a-z_]+)$/.exec(name);
   if (!m3) throw new Error(`Piper: voice name "${name}" is not in the expected locale-speaker-quality form`);
-  const [, lang2, region, speaker, quality] = m3;
-  return `${HF_BASE}${lang2}/${lang2}_${region}/${speaker}/${quality}/${name}${ext}`;
+  const [, lang, region, speaker, quality] = m3;
+  return `${HF_BASE}${lang}/${lang}_${region}/${speaker}/${quality}/${name}${ext}`;
 }
 var defaultCacheP = null;
 async function getCache() {
@@ -97751,10 +97751,10 @@ function phonemesToIds(phonemes, idMap, missing) {
   if (eos !== void 0) ids.push(eos);
   return ids;
 }
-async function runModel(voice, ids, speed, lang2, sid = 0) {
+async function runModel(voice, ids, speed, lang, sid = 0) {
   const { config, session } = voice;
   const inf = config.inference || {};
-  const tune = { ...PIPER_TUNING.default, ...PIPER_TUNING[lang2] || {} };
+  const tune = { ...PIPER_TUNING.default, ...PIPER_TUNING[lang] || {} };
   const scales = Float32Array.from([tune.noise ?? inf.noise_scale ?? 0.667, (inf.length_scale ?? 1) / ((speed || 1) * (tune.speed || 1)), tune.noiseW ?? inf.noise_w ?? 0.8]);
   const feeds = {
     input: new Ge("int64", BigInt64Array.from(ids, (n2) => BigInt(n2)), [1, ids.length]),
@@ -97798,13 +97798,13 @@ function concatAudio(parts, gapSamples) {
   }
   return all;
 }
-async function piperSynthesize({ lang: lang2, text, phonemizeIpa, speed = 1, voiceName = null }) {
-  const name = voiceName || PIPER_VOICES[lang2];
-  if (!name) throw new Error(`Piper: no voice for language "${lang2}"`);
+async function piperSynthesize({ lang, text, phonemizeIpa, speed = 1, voiceName = null }) {
+  const name = voiceName || PIPER_VOICES[lang];
+  if (!name) throw new Error(`Piper: no voice for language "${lang}"`);
   if (typeof phonemizeIpa !== "function") throw new Error("Piper: a phonemizeIpa(text, espeakVoice) function is required");
   const voice = await loadVoice(name);
   const sid = parseInt(String(name).split("#")[1] || "0", 10) || 0;
-  const espeakVoice = voice.config.espeak?.voice || lang2;
+  const espeakVoice = voice.config.espeak?.voice || lang;
   const modelRate = voice.config.audio?.sample_rate || 22050;
   const missing = /* @__PURE__ */ new Set();
   const parts = [];
@@ -97815,7 +97815,7 @@ async function piperSynthesize({ lang: lang2, text, phonemizeIpa, speed = 1, voi
     phonemeStrings.push(phonemes);
     const ids = phonemesToIds(phonemes, voice.idMap, missing);
     if (ids.length <= 3) continue;
-    parts.push(resampleHermite(await runModel(voice, ids, speed, lang2, sid), modelRate, PIPER_SAMPLE_RATE));
+    parts.push(resampleHermite(await runModel(voice, ids, speed, lang, sid), modelRate, PIPER_SAMPLE_RATE));
   }
   const audio = parts.length ? concatAudio(parts, Math.round(SENTENCE_GAP_SECONDS * PIPER_SAMPLE_RATE)) : new Float32Array(0);
   return { audio, sampleRate: PIPER_SAMPLE_RATE, phonemes: phonemeStrings.join(" "), missing: [...missing] };
@@ -97895,17 +97895,17 @@ function syncUsage(saved) {
   if (state.usage.month !== m3) state.usage = { month: m3, chars: 0 };
   if (saved && saved.month === m3 && saved.chars > state.usage.chars) state.usage.chars = saved.chars;
 }
-function speakerFor(settings, lang2) {
-  return settings?.onlineVoiceByLang?.[lang2 || "en"] || settings?.onlineVoice || "Sadaltager";
+function speakerFor(settings, lang) {
+  return settings?.onlineVoiceByLang?.[lang || "en"] || settings?.onlineVoice || "Sadaltager";
 }
-function onlineReady(settings, lang2, { ignoreLimit = false } = {}) {
+function onlineReady(settings, lang, { ignoreLimit = false } = {}) {
   if (!settings?.onlineVoices || !settings.googleKey) return false;
   if (settings.googleKey === state.badKey) return false;
   if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
   if (Date.now() < state.pauseUntil) return false;
-  const locale = ONLINE_LOCALES[lang2 || "en"];
+  const locale = ONLINE_LOCALES[lang || "en"];
   if (!locale) return false;
-  if (state.missing.has(locale + ":" + speakerFor(settings, lang2))) return false;
+  if (state.missing.has(locale + ":" + speakerFor(settings, lang))) return false;
   syncUsage(settings.onlineUsage);
   return ignoreLimit || state.usage.chars < (settings.onlineLimit || STOP_AT);
 }
@@ -97936,10 +97936,10 @@ function wavToFloat(bytes) {
   for (let i3 = 0; i3 < n2; i3++) out[i3] = v3.getInt16(i3 * 2, true) / 32768;
   return { audio: out, rate };
 }
-async function onlineSynthesize({ text, lang: lang2, settings, speakingRate = 1, onUsage, ignoreLimit = false }) {
-  if (!onlineReady(settings, lang2, { ignoreLimit })) return null;
-  const locale = ONLINE_LOCALES[lang2 || "en"];
-  const speaker = speakerFor(settings, lang2);
+async function onlineSynthesize({ text, lang, settings, speakingRate = 1, onUsage, ignoreLimit = false }) {
+  if (!onlineReady(settings, lang, { ignoreLimit })) return null;
+  const locale = ONLINE_LOCALES[lang || "en"];
+  const speaker = speakerFor(settings, lang);
   const body = {
     input: { text },
     voice: { languageCode: locale, name: `${locale}-Chirp3-HD-${speaker}` },
@@ -97970,10 +97970,10 @@ async function onlineSynthesize({ text, lang: lang2, settings, speakingRate = 1,
     if (res.status === 400 && /voice|language/i.test(msg)) {
       state.missing.add(locale + ":" + speaker);
       state.lastProblem = "Google has no " + speaker + " voice for this language: " + msg;
-      if (settings.onlineVoiceByLang?.[lang2 || "en"]) {
+      if (settings.onlineVoiceByLang?.[lang || "en"]) {
         const by = { ...settings.onlineVoiceByLang };
-        delete by[lang2 || "en"];
-        return onlineSynthesize({ text, lang: lang2, settings: { ...settings, onlineVoiceByLang: by }, speakingRate, onUsage, ignoreLimit });
+        delete by[lang || "en"];
+        return onlineSynthesize({ text, lang, settings: { ...settings, onlineVoiceByLang: by }, speakingRate, onUsage, ignoreLimit });
       }
     } else if (res.status === 400 || res.status === 401 || res.status === 403) {
       state.badKey = settings.googleKey;
@@ -98227,21 +98227,21 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     buf.copyToChannel(audio instanceof Float32Array ? audio : Float32Array.from(audio), 0);
     return buf;
   }
-  function voiceFor(lang2, settings) {
-    if (!lang2 || lang2 === "en") return settings.voice;
-    const v3 = settings.langVoices?.[lang2] || DEFAULTS.langVoices[lang2] || "same";
+  function voiceFor(lang, settings) {
+    if (!lang || lang === "en") return settings.voice;
+    const v3 = settings.langVoices?.[lang] || DEFAULTS.langVoices[lang] || "same";
     return v3 === "same" ? settings.voice : v3;
   }
-  async function speakRun(text, settings, lang2) {
-    const foreign = lang2 && lang2 !== "en";
-    const voice = foreign ? voiceFor(lang2, settings) : settings.voice;
+  async function speakRun(text, settings, lang) {
+    const foreign = lang && lang !== "en";
+    const voice = foreign ? voiceFor(lang, settings) : settings.voice;
     const ownVoice = voice === settings.voice;
     const f3 = ownVoice && !foreign ? depthFactor(settings.depth) : 1;
-    const wanted = foreign ? Math.min(settings.speed || 1, LANG_SPEED_CAP[lang2] ?? FOREIGN_SPEED_CAP) : settings.speed || 1;
+    const wanted = foreign ? Math.min(settings.speed || 1, LANG_SPEED_CAP[lang] ?? FOREIGN_SPEED_CAP) : settings.speed || 1;
     const { modelSpeed, squeeze } = splitSpeed(wanted);
-    const opts = { voice, speed: modelSpeed / f3, lang: lang2 || "en" };
+    const opts = { voice, speed: modelSpeed / f3, lang: lang || "en" };
     let r2;
-    const online = await onlineSynthesize({ text, lang: lang2 || "en", settings, speakingRate: modelSpeed, onUsage: (usage) => emit("online-usage", { usage }) }).catch(() => null);
+    const online = await onlineSynthesize({ text, lang: lang || "en", settings, speakingRate: modelSpeed, onUsage: (usage) => emit("online-usage", { usage }) }).catch(() => null);
     if (online && online.audio.length > 100) {
       r2 = { audio: online.audio, ...spreadWords(text, online.audio) };
       if (squeeze > 1.01) {
@@ -98252,13 +98252,13 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       return r2;
     }
     await ensureModel();
-    const piperName = voice.startsWith("piper:") ? voice.slice(6) : foreign && ownVoice && PIPER_VOICES[lang2] ? PIPER_VOICES[lang2] : null;
+    const piperName = voice.startsWith("piper:") ? voice.slice(6) : foreign && ownVoice && PIPER_VOICES[lang] ? PIPER_VOICES[lang] : null;
     if (piperName) {
-      const p3 = await piperSynthesize({ lang: lang2, text, phonemizeIpa: rawIpa, speed: modelSpeed, voiceName: piperName });
-      const lift = PIPER_TUNING[lang2]?.pitch;
+      const p3 = await piperSynthesize({ lang, text, phonemizeIpa: rawIpa, speed: modelSpeed, voiceName: piperName });
+      const lift = PIPER_TUNING[lang]?.pitch;
       if (lift && lift !== 1) p3.audio = pitchDown(p3.audio, lift);
       r2 = { audio: p3.audio, ...spreadWords(text, p3.audio) };
-      if (r2.audio && r2.audio.length > 100) r2.audio = matchLoudness(shapeVoice(r2.audio, SAMPLE_RATE2, { tone: settings.tone || "natural", speed: wanted, lang: lang2, ownVoice: false }), SAMPLE_RATE2);
+      if (r2.audio && r2.audio.length > 100) r2.audio = matchLoudness(shapeVoice(r2.audio, SAMPLE_RATE2, { tone: settings.tone || "natural", speed: wanted, lang, ownVoice: false }), SAMPLE_RATE2);
       return r2;
     }
     if (st2.timed) {
@@ -98284,14 +98284,14 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
           r2.ends = r2.ends?.map(q2.map);
         }
       }
-      r2.audio = shapeVoice(r2.audio, SAMPLE_RATE2, { tone: settings.tone || "natural", speed: wanted, lang: lang2 || "en", ownVoice: ownVoice && !foreign ? true : !foreign });
+      r2.audio = shapeVoice(r2.audio, SAMPLE_RATE2, { tone: settings.tone || "natural", speed: wanted, lang: lang || "en", ownVoice: ownVoice && !foreign ? true : !foreign });
       if (foreign) r2.audio = matchLoudness(r2.audio, SAMPLE_RATE2);
     }
     return r2;
   }
-  async function speak(text, settings, breakKind = "sentence", lang2 = "en") {
-    const main = (typeof lang2 === "object" ? lang2?.main : lang2) || "en";
-    const hints = typeof lang2 === "object" ? lang2?.words : null;
+  async function speak(text, settings, breakKind = "sentence", lang = "en") {
+    const main = (typeof lang === "object" ? lang?.main : lang) || "en";
+    const hints = typeof lang === "object" ? lang?.words : null;
     const runs = settings.autoLanguage === false ? [{ text, lang: main, words: text.split(" ").filter(Boolean).length }] : splitByLanguage(text, main, hints);
     const parts = [];
     for (const run2 of runs) {
@@ -98665,18 +98665,18 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     // ---- used inside the helper (voice-worker.js) ----
     async makeReady(settings) {
       helperSettings(settings);
-      if (!onlineReady(st2.settings, lang || "en")) await ensureModel();
+      await ensureModel();
       return { engine: st2.engine };
     },
-    async makeOne(text, settings, breakKind, lang2) {
+    async makeOne(text, settings, breakKind, lang) {
       helperSettings(settings);
-      await ensureModel();
+      if (!onlineReady(st2.settings, (typeof lang === "object" ? lang?.main : lang) || "en")) await ensureModel();
       try {
-        return await speak(text, st2.settings, breakKind, lang2);
+        return await speak(text, st2.settings, breakKind, lang);
       } catch (e2) {
         if (!isGpuError(e2)) throw e2;
         await recover(e2);
-        return await speak(text, st2.settings, breakKind, lang2);
+        return await speak(text, st2.settings, breakKind, lang);
       }
     },
     dropVoice() {
@@ -98729,7 +98729,7 @@ function startVoiceHelper(workerUrl, wasmPaths) {
     },
     // set by the engine
     ready: (settings) => ask({ type: "ready", settings }),
-    make: (text, settings, breakKind, lang2) => ask({ type: "make", text, settings, breakKind, lang: lang2 }).then((m3) => ({ audio: m3.audio, starts: m3.starts, ends: m3.ends })),
+    make: (text, settings, breakKind, lang) => ask({ type: "make", text, settings, breakKind, lang }).then((m3) => ({ audio: m3.audio, starts: m3.starts, ends: m3.ends })),
     release: () => worker.postMessage({ type: "release" })
   };
   function ask(msg) {
@@ -98903,7 +98903,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return true;
     case "phrase":
       phraseModelLanguage(msg.text || "").then(
-        (lang2) => sendResponse({ lang: lang2 }),
+        (lang) => sendResponse({ lang }),
         () => sendResponse({ lang: null })
       );
       return true;
