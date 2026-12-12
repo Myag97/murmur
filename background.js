@@ -106,6 +106,16 @@ async function ensureOffscreen() {
 }
 var lastRead = null;
 var stuckTimer = 0;
+var screenKept = false;
+function keepScreenOn(on) {
+  if (on && screenKept) return;
+  screenKept = on;
+  try {
+    if (on) chrome.power.requestKeepAwake("display");
+    else chrome.power.releaseKeepAwake();
+  } catch {
+  }
+}
 function watchStuck(state2) {
   clearTimeout(stuckTimer);
   if (state2 !== "buffering") return;
@@ -461,6 +471,7 @@ async function handle(msg, sender) {
       if (session.state !== msg.state) diag(`voice: ${msg.state}${msg.state === "error" ? " " + (msg.detail || "") : ""}`);
       session.state = msg.state;
       session.detail = msg.detail || "";
+      keepScreenOn(["playing", "buffering", "loading"].includes(msg.state));
       watchStuck(msg.state);
       await broadcastState();
       return;
