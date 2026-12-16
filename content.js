@@ -514,6 +514,7 @@
         if (e.button !== 0 || e.composedPath().some((n) => /^murmur-/.test(n?.id || n?.className || ""))) return;
         const hit = document.caretRangeFromPoint?.(e.clientX, e.clientY);
         const node = hit?.startContainer;
+        if (isEditable(node || e.target)) return;
         if (node?.nodeType === Node.TEXT_NODE && node.textContent.trim()) S.lastTextClick = { el: node.parentElement, at: Date.now() };
       },
       true
@@ -534,6 +535,7 @@
       if (SKIP_TAGS.has(tag) && !(easy && SOFT_TAGS.has(tag))) return "tag";
       if (el.hidden) return "hidden";
       if (!asked) {
+        if (el.isContentEditable || el.getAttribute("role") === "textbox") return "text box";
         if ((tag === "HEADER" || tag === "FOOTER") && !el.closest('article, main, [role="main"], section')) return "page header/footer";
         if (tag === "SUP" && /^\s*\[?\d+\]?\s*$/.test(el.textContent)) return "footnote mark";
         if (S.settings.skipCitations !== false && isCitation(el) && !holdsMainContent(el)) return "citation";
@@ -1037,7 +1039,7 @@
       const selRange = sel && !sel.isCollapsed && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
       if ((mode === "selection" || mode === "selection-only") && !selRange) mode = "from-click";
       if (mode === "page" && selRange && selRange.toString().trim().length > 0) mode = "selection";
-      if (mode === "page" && !selRange && S.lastTextClick && Date.now() - S.lastTextClick.at < 6e5 && S.lastTextClick.el.isConnected) {
+      if (mode === "page" && !selRange && S.lastTextClick && Date.now() - S.lastTextClick.at < 6e5 && S.lastTextClick.el.isConnected && !isEditable(S.lastTextClick.el)) {
         mode = "from-click";
         S.lastClickTarget = S.lastTextClick.el;
       }
@@ -1622,7 +1624,7 @@
   `;
     function isEditable(node) {
       const el = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
-      return !!el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+      return !!el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"]');
     }
     function showPill(rect) {
       if (!S.pill) {
