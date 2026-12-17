@@ -93227,11 +93227,24 @@ var LATIN_HINTS = [
   [/[ãõ]/, "pt"]
 ];
 var PINYIN = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
-var PINYIN_SYLLABLES = /^((zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(iang|iong|uang|ueng|ang|eng|ing|ong|ian|iao|uan|uai|ai|ei|ao|ou|an|en|er|ia|ie|iu|in|ua|uo|ui|un|ve|vn|[aoeiuv]))+$/;
+var PINYIN_SYLLABLES = new Set(`a ai an ang ao ba bai ban bang bao bei ben beng bi bian biao bie bin bing bo bu ca cai can cang cao ce cen ceng cha chai chan chang chao che chen cheng chi chong chou chu chua chuai chuan chuang chui chun chuo ci cong cou cu cuan cui cun cuo da dai dan dang dao de dei den deng di dia dian diao die ding diu dong dou du duan dui dun duo e ei en eng er fa fan fang fei fen feng fo fou fu ga gai gan gang gao ge gei gen geng gong gou gu gua guai guan guang gui gun guo ha hai han hang hao he hei hen heng hong hou hu hua huai huan huang hui hun huo ji jia jian jiang jiao jie jin jing jiong jiu ju juan jue jun ka kai kan kang kao ke kei ken keng kong kou ku kua kuai kuan kuang kui kun kuo la lai lan lang lao le lei leng li lia lian liang liao lie lin ling liu lo long lou lu luan lun luo lv lve ma mai man mang mao me mei men meng mi mian miao mie min ming miu mo mou mu na nai nan nang nao ne nei nen neng ni nian niang niao nie nin ning niu nong nou nu nuan nuo nv nve o ou pa pai pan pang pao pei pen peng pi pian piao pie pin ping po pou pu qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun ran rang rao re ren reng ri rong rou ru rua ruan rui run ruo sa sai san sang sao se sen seng sha shai shan shang shao she shei shen sheng shi shou shu shua shuai shuan shuang shui shun shuo si song sou su suan sui sun suo ta tai tan tang tao te teng ti tian tiao tie ting tong tou tu tuan tui tun tuo wa wai wan wang wei wen weng wo wu xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun ya yan yang yao ye yi yin ying yo yong you yu yuan yue yun za zai zan zang zao ze zei zen zeng zha zhai zhan zhang zhao zhe zhei zhen zheng zhi zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi zong zou zu zuan zui zun zuo`.split(" "));
+var LOANWORDS = /^(caf[eé]s?|r[eé]sum[eé]s?|clich[eé]s?|fianc[eé]e?s?|entr[eé]es?|prot[eé]g[eé]e?s?|souffl[eé]s?|saut[eé]e?d?|touch[eé]|pass[eé]|expos[eé]s?|ros[eé]s?|pur[eé]e?s?|attach[eé]s?|d[eé]j[aà]|n[eé]e|matin[eé]e?s?|soir[eé]e?s?|consomm[eé]|risqu[eé]|outr[eé]|blas[eé]|frapp[eé]s?|papier|mach[eé]|ol[eé]|pok[eé]mon|pok[eé])$/i;
+function allSyllables(w3) {
+  const ok = [true];
+  for (let i3 = 1; i3 <= w3.length; i3++) {
+    ok[i3] = false;
+    for (let j2 = Math.max(0, i3 - 6); j2 < i3 && !ok[i3]; j2++) {
+      if (!ok[j2]) continue;
+      const piece = w3.slice(j2, i3);
+      ok[i3] = PINYIN_SYLLABLES.has(piece) || piece.endsWith("r") && PINYIN_SYLLABLES.has(piece.slice(0, -1));
+    }
+  }
+  return ok[w3.length];
+}
 function looksLikePinyin(letters) {
-  if (!PINYIN.test(letters)) return false;
+  if (!PINYIN.test(letters) || LOANWORDS.test(letters)) return false;
   const plain = letters.toLowerCase().replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g, (c3) => TONES2[c3][0]).replace(/ü/g, "v");
-  return PINYIN_SYLLABLES.test(plain);
+  return allSyllables(plain);
 }
 var TONES2 = { \u0101: "a1", \u00E1: "a2", \u01CE: "a3", \u00E0: "a4", \u0113: "e1", \u00E9: "e2", \u011B: "e3", \u00E8: "e4", \u012B: "i1", \u00ED: "i2", \u01D0: "i3", \u00EC: "i4", \u014D: "o1", \u00F3: "o2", \u01D2: "o3", \u00F2: "o4", \u016B: "u1", \u00FA: "u2", \u01D4: "u3", \u00F9: "u4", \u01D6: "v1", \u01D8: "v2", \u01DA: "v3", \u01DC: "v4" };
 function pinyinToNumbers(word) {
