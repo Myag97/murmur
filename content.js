@@ -507,7 +507,9 @@
       Object.assign(S.settings, withFixed(S.settings));
       if (S.bar) updateBar();
     });
-    document.addEventListener("contextmenu", (e) => S.lastClickTarget = e.target, true);
+    document.addEventListener("contextmenu", (e) => {
+      if (!isEditable(e.target)) S.lastClickTarget = e.target;
+    }, true);
     document.addEventListener(
       "pointerdown",
       (e) => {
@@ -530,12 +532,12 @@
     function skipReason(el) {
       const tag = el.tagName;
       if (/^murmur-/.test(el.id || "") || el.classList?.contains("murmur-read")) return "murmur";
+      if (el.isContentEditable || el.getAttribute("role") === "textbox") return "text box";
       const asked = wanted.length && wanted.some((w) => w === el || w.contains(el));
       const easy = asked || relaxed && tag === "ASIDE";
       if (SKIP_TAGS.has(tag) && !(easy && SOFT_TAGS.has(tag))) return "tag";
       if (el.hidden) return "hidden";
       if (!asked) {
-        if (el.isContentEditable || el.getAttribute("role") === "textbox") return "text box";
         if ((tag === "HEADER" || tag === "FOOTER") && !el.closest('article, main, [role="main"], section')) return "page header/footer";
         if (tag === "SUP" && /^\s*\[?\d+\]?\s*$/.test(el.textContent)) return "footnote mark";
         if (S.settings.skipCitations !== false && isCitation(el) && !holdsMainContent(el)) return "citation";
@@ -565,7 +567,7 @@
       return !!why;
     }
     function want(target) {
-      if (!target || !target.isConnected || (target.innerText || target.textContent || "").trim().length < 2) return false;
+      if (!target || !target.isConnected || isEditable(target) || (target.innerText || target.textContent || "").trim().length < 2) return false;
       let top = null;
       let why = "";
       for (let el = target; el && el !== document.documentElement; el = el.parentElement) {
