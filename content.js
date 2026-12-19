@@ -457,6 +457,7 @@
     }
     for (const old of document.querySelectorAll(".murmur-read")) old.remove();
     let retired = false;
+    const COPY = Math.random().toString(36).slice(2);
     document.addEventListener(
       "murmur-takeover",
       () => {
@@ -1321,11 +1322,15 @@
     .tri { font-size: 10px; }
   `;
     function addReadButton(msg) {
-      if (msg.querySelector(".murmur-read")) return;
+      if (retired || !alive()) return;
+      const old = msg.querySelector(".murmur-read");
+      if (old && old.dataset.copy === COPY) return;
+      old?.remove();
       const row = msg.querySelector('[data-testid="message-actions"]');
       if (!row) return;
       const host = document.createElement("span");
       host.className = "murmur-read";
+      host.dataset.copy = COPY;
       const root = host.attachShadow({ mode: "open" });
       root.innerHTML = `<style>${READ_BTN_CSS}</style><button title="Read this reply out loud"><span class="tri">&#9654;</span>Read</button>`;
       root.querySelector("button").addEventListener("click", (e) => {
@@ -1336,6 +1341,7 @@
       row.appendChild(host);
     }
     function scanClaude() {
+      if (retired || !alive()) return;
       for (const msg of document.querySelectorAll(CLAUDE_MSG)) {
         const key = msg.getAttribute("data-turn-key") || "";
         if (msg.getAttribute("data-is-streaming") === "true") {
