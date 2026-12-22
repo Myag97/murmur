@@ -98106,6 +98106,8 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     // index -> { v, item: { buf, starts, ends } }
     pending: /* @__PURE__ */ new Map(),
     // index -> { v, p }
+    made: /* @__PURE__ */ new Map(),
+    // the last sentences made, by their words and voice: reading the same text again starts at once
     chain: Promise.resolve(),
     genVersion: 0,
     playToken: 0
@@ -98225,6 +98227,12 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       if (!st2.loading) {
         st2.loading = maker.ready({ ...st2.settings }).then(() => {
           st2.makerReady = true;
+          st2.makerWorked = true;
+        }).catch((e2) => {
+          if (st2.makerWorked) throw e2;
+          console.warn("[murmur] voice helper failed to start; making sentences on this page:", e2?.message || e2);
+          maker = null;
+          return loadModel();
         }).finally(() => st2.loading = null);
       }
       return st2.loading;
@@ -98394,9 +98402,21 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     return onlineReady(st2.settings, (typeof l2 === "object" ? l2?.main : l2) || "en");
   };
   const nearPlaying = (i3) => i3 >= st2.index - KEEP_BEHIND && i3 <= st2.index + ahead();
+  const soundKey = (i3) => {
+    const s3 = st2.settings;
+    return JSON.stringify([st2.sentences[i3], st2.breaks[i3], st2.langs[i3], s3.voice, s3.speed, s3.tone, s3.depth, s3.langVoices, s3.engine, s3.onlineVoice, !!s3.onlineVoices]);
+  };
+  const KEEP_MADE = 24;
+  function keepMade(key, item) {
+    st2.made.delete(key);
+    st2.made.set(key, item);
+    while (st2.made.size > KEEP_MADE) st2.made.delete(st2.made.keys().next().value);
+  }
   async function generate(i3, v3) {
     if (v3 !== st2.genVersion || !nearPlaying(i3)) return null;
     const text = st2.sentences[i3];
+    const key = soundKey(i3);
+    if (st2.made.has(key)) return st2.made.get(key);
     if (!onlineFirst(i3)) await ensureModel();
     if (v3 !== st2.genVersion) return null;
     const t0 = performance.now();
@@ -98415,7 +98435,9 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     }
     const ms3 = Math.round(performance.now() - t0);
     emit("perf", { index: i3, ms: ms3, audioMs: Math.round((r2.audio?.length || 0) / SAMPLE_RATE2 * 1e3), online: onlineFirst(i3) });
-    return { buf: toBuffer(r2.audio), starts: r2.starts, ends: r2.ends };
+    const item = { buf: toBuffer(r2.audio), starts: r2.starts, ends: r2.ends };
+    keepMade(key, item);
+    return item;
   }
   function getItem(i3) {
     const v3 = st2.genVersion;
@@ -98424,6 +98446,13 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     if (cached && cached.v === v3) return Promise.resolve(cached.item);
     const pend = st2.pending.get(i3);
     if (pend && pend.v === v3) return pend.p;
+    const key = soundKey(i3);
+    const kept = st2.made.get(key);
+    if (kept) {
+      keepMade(key, kept);
+      st2.buffers.set(i3, { v: v3, item: kept });
+      return Promise.resolve(kept);
+    }
     const work = st2.chain.then(() => generate(i3, v3));
     st2.chain = work.catch(() => {
     });
@@ -98666,6 +98695,7 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       if (st2.loading || !(st2.status === "idle" || st2.status === "error")) return false;
       dropModel();
       st2.sentences = [];
+      st2.made.clear();
       st2.buffers.clear();
       st2.pending.clear();
       st2.genVersion++;
@@ -98736,6 +98766,8 @@ function startVoiceHelper(workerUrl, wasmPaths) {
     return null;
   }
   let n2 = 0;
+  let heard = false;
+  let dead = false;
   const waiting = /* @__PURE__ */ new Map();
   const helper = {
     onEvent: () => {
@@ -98747,6 +98779,7 @@ function startVoiceHelper(workerUrl, wasmPaths) {
   };
   function ask(msg) {
     return new Promise((res, rej) => {
+      if (dead) return rej(new Error("Could not load the voice: the helper could not start"));
       const id3 = ++n2;
       waiting.set(id3, { res, rej });
       worker.postMessage({ ...msg, id: id3 });
@@ -98754,6 +98787,7 @@ function startVoiceHelper(workerUrl, wasmPaths) {
   }
   worker.onmessage = (e2) => {
     const m3 = e2.data || {};
+    heard = true;
     if (m3.type === "event") return helper.onEvent(m3.ev);
     if (m3.type !== "done") return;
     const w3 = waiting.get(m3.id);
@@ -98764,6 +98798,7 @@ function startVoiceHelper(workerUrl, wasmPaths) {
   };
   worker.onerror = (e2) => {
     console.error("[murmur] voice helper stopped", e2?.message || e2);
+    if (!heard) dead = true;
     for (const w3 of waiting.values()) w3.rej(new Error("Could not load the voice: the helper stopped"));
     waiting.clear();
   };
