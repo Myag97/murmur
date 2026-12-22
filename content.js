@@ -531,6 +531,16 @@
     let allowBox = null;
     let leftOut = null;
     const SOFT_TAGS = /* @__PURE__ */ new Set(["ASIDE", "NAV", "DIALOG", "MENU"]);
+    function isRealSidebar(el, name) {
+      if (!/sidebar/i.test(name) || SKIP_CLASS.test(name.replace(/sidebar/gi, "x"))) return false;
+      if (!el.closest('main, article, [role="main"]')) return false;
+      const size = (n) => (n.textContent || "").replace(/\s+/g, " ").trim().length;
+      const all = size(el);
+      if (all < 600) return false;
+      let links = 0;
+      for (const a of el.querySelectorAll("a, button, script, style")) links += size(a);
+      return links < all * 0.25;
+    }
     function skipReason(el) {
       const tag = el.tagName;
       if (/^murmur-/.test(el.id || "") || el.classList?.contains("murmur-read")) return "murmur";
@@ -547,9 +557,9 @@
         if (!relaxed) {
           const role = el.getAttribute("role");
           if (role && SKIP_ROLES.has(role) && !holdsMainContent(el)) return "role " + role;
-          if (el.id && SKIP_CLASS.test(el.id) && !holdsMainContent(el)) return "id name";
+          if (el.id && SKIP_CLASS.test(el.id) && !holdsMainContent(el) && !isRealSidebar(el, el.id)) return "id name";
           const cls = typeof el.className === "string" ? el.className : "";
-          if (cls && SKIP_CLASS.test(cls) && !holdsMainContent(el)) return "class name " + (cls.match(SKIP_CLASS)?.[2] || "");
+          if (cls && SKIP_CLASS.test(cls) && !holdsMainContent(el) && !isRealSidebar(el, cls)) return "class name " + (cls.match(SKIP_CLASS)?.[2] || "");
         }
       }
       if (el.checkVisibility && !el.checkVisibility({ checkOpacity: true })) {
@@ -1398,7 +1408,8 @@
         if (S.bar.host.contains(e.target)) return;
         if (S.pill && S.pill.host.contains(e.target)) return;
         if (e.target.closest?.(".murmur-read")) return;
-        if (!window.getSelection()?.isCollapsed) return;
+        const picked = window.getSelection();
+        if (picked && !picked.isCollapsed && picked.toString().trim().length > 1) return;
         if (!e.altKey && e.target.closest?.("a, button, input, textarea, select, [contenteditable], summary, label, video, audio")) return;
         const pos = document.caretPositionFromPoint?.(e.clientX, e.clientY);
         if (!pos || !pos.offsetNode) return;
