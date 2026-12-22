@@ -92432,6 +92432,71 @@ function phonemizeChinese(text, pinyinForm = false) {
   return (pinyinForm ? pinyinToPhonemes(text) : hanToPhonemes(text)).replace(/\s+/g, " ").trim();
 }
 
+// src/french-names.js
+var NAMES2 = {
+  c\u00E9cile: "sAs\u02C8i\u02D0l",
+  h\u00E9l\u00E8ne: "Al\u02C8\u025Bn",
+  l\u00E9a: "l\u02C8A\u0259",
+  l\u00E9o: "l\u02C8AQ",
+  zo\u00E9: "zQ\u02C8A",
+  no\u00E9: "nQ\u02C8A",
+  no\u00E9mie: "nQAm\u02C8i\u02D0",
+  chlo\u00E9: "kl\u02C8QA",
+  st\u00E9phane: "stAf\u02C8an",
+  st\u00E9phanie: "stAfan\u02C8i\u02D0",
+  fr\u00E9d\u00E9ric: "f\u0279\u02CCAd\u0259\u0279\u02C8i\u02D0k",
+  val\u00E9rie: "v\u02CCal\u0259\u0279\u02C8i\u02D0",
+  m\u00E9lanie: "m\u02CCAlan\u02C8i\u02D0",
+  genevi\u00E8ve: "\u0292\u02CC\u025Bn\u0259vj\u02C8\u025Bv",
+  th\u00E9r\u00E8se: "tA\u0279\u02C8\u025Bz",
+  \u00E9lise: "Al\u02C8i\u02D0z",
+  \u00E9ric: "A\u0279\u02C8i\u02D0k",
+  \u00E9tienne: "Atj\u02C8\u025Bn",
+  \u00E9lodie: "\u02CCAlQd\u02C8i\u02D0",
+  \u00E9mile: "Am\u02C8i\u02D0l",
+  \u00E9milie: "\u02CCAm\u026Al\u02C8i\u02D0",
+  eug\u00E9nie: "\u02CC\u025C\u02D0\u0292An\u02C8i\u02D0",
+  j\u00E9r\u00F4me: "\u0292A\u0279\u02C8Qm",
+  j\u00E9r\u00E9mie: "\u0292\u02CCA\u0279\u0259m\u02C8i\u02D0",
+  j\u00E9r\u00E9my: "\u0292\u02CCA\u0279\u0259m\u02C8i\u02D0",
+  g\u00E9rard: "\u0292A\u0279\u02C8\u0251\u02D0",
+  g\u00E9rald: "\u0292A\u0279\u02C8ald",
+  s\u00E9bastien: "sAb\u02CCastj\u02C8an",
+  beno\u00EEt: "b\u025Bnw\u02C8\u0251\u02D0",
+  fran\u00E7ois: "f\u0279\u0252nsw\u02C8\u0251\u02D0",
+  fran\u00E7oise: "f\u0279\u0252nsw\u02C8\u0251\u02D0z",
+  oc\u00E9ane: "\u02CCQsA\u02C8an",
+  aur\u00E9lie: "\u02CC\u0254\u02D0\u0279Al\u02C8i\u02D0",
+  am\u00E9lie: "\u02CCamAl\u02C8i\u02D0",
+  jo\u00EBl: "\u0292Q\u02C8\u025Bl",
+  jo\u00EBlle: "\u0292Q\u02C8\u025Bl",
+  no\u00EBl: "nQ\u02C8\u025Bl",
+  rapha\u00EBl: "\u0279\u02CCafI\u02C8\u025Bl",
+  micha\u00EBl: "m\u02CCi\u02D0kI\u02C8\u025Bl",
+  r\u00E9gis: "\u0279A\u0292\u02C8i\u02D0s",
+  r\u00E9gine: "\u0279A\u0292\u02C8i\u02D0n",
+  ga\u00E9tan: "\u0261\u02CCIAt\u02C8\u0252n",
+  ma\u00EFt\u00E9: "m\u02CCIi\u02D0t\u02C8A",
+  ana\u00EFs: "\u02CCanI\u02C8i\u02D0s",
+  lo\u00EFc: "lQ\u02C8i\u02D0k",
+  cl\u00E9mence: "klAm\u02C8\u0252ns",
+  cl\u00E9ment: "klAm\u02C8\u0252n",
+  agn\u00E8s: "anj\u02C8\u025Bs",
+  in\u00E8s: "i\u02D0n\u02C8\u025Bs",
+  h\u00E9bert: "Ab\u02C8\u025B\u02D0",
+  b\u00E9langer: "b\u02CCAl\u0252n\u0292\u02C8A",
+  c\u00F4t\u00E9: "kQt\u02C8A",
+  l\u00E9vesque: "lAv\u02C8\u025Bk"
+};
+function frenchName(word) {
+  const m3 = /^(.+?)(['’]s)?$/.exec(word);
+  const w3 = m3[1].normalize("NFC");
+  if (!new RegExp("^\\p{Lu}", "u").test(w3)) return null;
+  const p3 = Object.hasOwn(NAMES2, w3.toLowerCase()) ? NAMES2[w3.toLowerCase()] : null;
+  if (!p3 || !m3[2]) return p3;
+  return p3 + (/[sz]$/.test(p3) ? "\u026Az" : /[ptkf]$/.test(p3) ? "s" : "z");
+}
+
 // src/phonemes.js
 var E2M = { a\u026A: "I", a\u028A: "W", dz: "\u02A3", d\u0292: "\u02A4", e\u026A: "A", o\u028A: "O", \u0259\u028A: "Q", ss: "S", ts: "\u02A6", t\u0283: "\u02A7", \u0254\u026A: "Y" };
 var PUNCT = /([.,!?;:…"“”¡¿()«»—–]+)/;
@@ -92470,6 +92535,8 @@ var WORD = new RegExp(`(?:[A-Za-z]\\.){2,}|[${L2}]+(?:['\u2019][${L2}]+)*['\u201
 var ACCENTED = /[À-ÖØ-öø-ÿĀ-ž]/;
 var plainLetters = (w3) => w3.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").replace(/[œŒ]/g, "oe").replace(/[øØ]/g, "o").replace(/[đĐ]/g, "d").replace(/[łŁ]/g, "l");
 async function accentedWord(w3, accent) {
+  const name = frenchName(w3);
+  if (name) return name;
   try {
     const p3 = (await m2(w3, accent)).trim();
     if (p3) return p3;
@@ -93168,22 +93235,28 @@ var LATIN_HINTS = [
 var PINYIN = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
 var PINYIN_SYLLABLES = new Set(`a ai an ang ao ba bai ban bang bao bei ben beng bi bian biao bie bin bing bo bu ca cai can cang cao ce cen ceng cha chai chan chang chao che chen cheng chi chong chou chu chua chuai chuan chuang chui chun chuo ci cong cou cu cuan cui cun cuo da dai dan dang dao de dei den deng di dia dian diao die ding diu dong dou du duan dui dun duo e ei en eng er fa fan fang fei fen feng fo fou fu ga gai gan gang gao ge gei gen geng gong gou gu gua guai guan guang gui gun guo ha hai han hang hao he hei hen heng hong hou hu hua huai huan huang hui hun huo ji jia jian jiang jiao jie jin jing jiong jiu ju juan jue jun ka kai kan kang kao ke kei ken keng kong kou ku kua kuai kuan kuang kui kun kuo la lai lan lang lao le lei leng li lia lian liang liao lie lin ling liu lo long lou lu luan lun luo lv lve ma mai man mang mao me mei men meng mi mian miao mie min ming miu mo mou mu na nai nan nang nao ne nei nen neng ni nian niang niao nie nin ning niu nong nou nu nuan nuo nv nve o ou pa pai pan pang pao pei pen peng pi pian piao pie pin ping po pou pu qi qia qian qiang qiao qie qin qing qiong qiu qu quan que qun ran rang rao re ren reng ri rong rou ru rua ruan rui run ruo sa sai san sang sao se sen seng sha shai shan shang shao she shei shen sheng shi shou shu shua shuai shuan shuang shui shun shuo si song sou su suan sui sun suo ta tai tan tang tao te teng ti tian tiao tie ting tong tou tu tuan tui tun tuo wa wai wan wang wei wen weng wo wu xi xia xian xiang xiao xie xin xing xiong xiu xu xuan xue xun ya yan yang yao ye yi yin ying yo yong you yu yuan yue yun za zai zan zang zao ze zei zen zeng zha zhai zhan zhang zhao zhe zhei zhen zheng zhi zhong zhou zhu zhua zhuai zhuan zhuang zhui zhun zhuo zi zong zou zu zuan zui zun zuo`.split(" "));
 var LOANWORDS = /^(caf[eé]s?|r[eé]sum[eé]s?|clich[eé]s?|fianc[eé]e?s?|entr[eé]es?|prot[eé]g[eé]e?s?|souffl[eé]s?|saut[eé]e?d?|touch[eé]|pass[eé]|expos[eé]s?|ros[eé]s?|pur[eé]e?s?|attach[eé]s?|d[eé]j[aà]|n[eé]e|matin[eé]e?s?|soir[eé]e?s?|consomm[eé]|risqu[eé]|outr[eé]|blas[eé]|frapp[eé]s?|papier|mach[eé]|ol[eé]|pok[eé]mon|pok[eé])$/i;
-function allSyllables(w3) {
-  const ok = [true];
+function syllableCount(w3) {
+  const n2 = [0];
   for (let i3 = 1; i3 <= w3.length; i3++) {
-    ok[i3] = false;
-    for (let j2 = Math.max(0, i3 - 6); j2 < i3 && !ok[i3]; j2++) {
-      if (!ok[j2]) continue;
+    n2[i3] = Infinity;
+    for (let j2 = Math.max(0, i3 - 6); j2 < i3; j2++) {
       const piece = w3.slice(j2, i3);
-      ok[i3] = PINYIN_SYLLABLES.has(piece) || piece.endsWith("r") && PINYIN_SYLLABLES.has(piece.slice(0, -1));
+      if (PINYIN_SYLLABLES.has(piece) || piece.endsWith("r") && PINYIN_SYLLABLES.has(piece.slice(0, -1))) n2[i3] = Math.min(n2[i3], n2[j2] + 1);
     }
   }
-  return ok[w3.length];
+  return Number.isFinite(n2[w3.length]) ? n2[w3.length] : 0;
 }
-function looksLikePinyin(letters) {
-  if (!PINYIN.test(letters) || LOANWORDS.test(letters)) return false;
-  const plain = letters.toLowerCase().replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g, (c3) => TONES2[c3][0]).replace(/ü/g, "v");
-  return allSyllables(plain);
+var TONE_MARK = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g;
+var ONLY_CHINESE_MARK = /[āǎēěīǐōǒūǔǖǘǚǜ]/;
+function pinyinLook(word) {
+  const letters = word.replace(/[^\p{L}]/gu, "");
+  if (!PINYIN.test(letters.toLowerCase()) || LOANWORDS.test(letters)) return "";
+  const low = letters.toLowerCase();
+  const count = syllableCount(low.replace(TONE_MARK, (c3) => TONES2[c3][0]).replace(/ü/g, "v"));
+  if (!count) return "";
+  const marks = low.match(TONE_MARK).length;
+  if (marks === count && (ONLY_CHINESE_MARK.test(low) || /zh|x[iu]/.test(low.replace(TONE_MARK, (c3) => TONES2[c3][0])))) return "sure";
+  return marks >= count - 1 ? "maybe" : "";
 }
 var TONES2 = { \u0101: "a1", \u00E1: "a2", \u01CE: "a3", \u00E0: "a4", \u0113: "e1", \u00E9: "e2", \u011B: "e3", \u00E8: "e4", \u012B: "i1", \u00ED: "i2", \u01D0: "i3", \u00EC: "i4", \u014D: "o1", \u00F3: "o2", \u01D2: "o3", \u00F2: "o4", \u016B: "u1", \u00FA: "u2", \u01D4: "u3", \u00F9: "u4", \u01D6: "v1", \u01D8: "v2", \u01DA: "v3", \u01DC: "v4" };
 function pinyinToNumbers(word) {
@@ -93194,20 +93267,22 @@ function pinyinToNumbers(word) {
     return before.replace(/ü/g, "v") + plain + vm2[0] + tone + rest.slice(vm2[0].length);
   });
 }
-function wordLanguage(word, mainLang) {
+function wordLanguage(word, mainLang, chinese) {
   const letters = word.replace(/[^\p{L}]/gu, "");
   if (!letters) return null;
   const s3 = scriptLanguage(letters);
   if (s3) return s3;
-  if (looksLikePinyin(letters)) return "zh-latn";
+  const look = pinyinLook(word);
+  if (look === "sure" || look && chinese) return "zh-latn";
   for (const [re2, lang] of LATIN_HINTS) if (re2.test(letters)) return lang;
   return mainLang;
 }
 function splitByLanguage(text, mainLang = "en", hints = null) {
   const words = text.split(" ").filter(Boolean);
   const runs = [];
+  const chinese = words.some((w3) => pinyinLook(w3) === "sure");
   for (const [k4, w3] of words.entries()) {
-    let lang = hints && hints[k4] || wordLanguage(w3, mainLang);
+    let lang = hints && hints[k4] || wordLanguage(w3, mainLang, chinese);
     if (!lang) lang = runs.length ? runs[runs.length - 1].lang : mainLang;
     const word = lang === "zh-latn" ? pinyinToNumbers(w3) : lang === "ru" && /[A-Za-z]/.test(w3) ? toCyrillic(w3) : w3;
     const last = runs[runs.length - 1];
