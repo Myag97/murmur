@@ -509,7 +509,7 @@
       if (S.bar) updateBar();
     });
     document.addEventListener("contextmenu", (e) => {
-      if (!isEditable(e.target)) S.lastClickTarget = e.target;
+      if (!isComposer(e.target)) S.lastClickTarget = e.target;
     }, true);
     document.addEventListener(
       "pointerdown",
@@ -517,7 +517,7 @@
         if (e.button !== 0 || e.composedPath().some((n) => /^murmur-/.test(n?.id || n?.className || ""))) return;
         const hit = document.caretRangeFromPoint?.(e.clientX, e.clientY);
         const node = hit?.startContainer;
-        if (isEditable(node || e.target)) return;
+        if (isComposer(node || e.target)) return;
         if (node?.nodeType === Node.TEXT_NODE && node.textContent.trim()) S.lastTextClick = { el: node.parentElement, at: Date.now() };
       },
       true
@@ -528,12 +528,13 @@
       return paragraphTextLength(el) >= pageParagraphChars * 0.3;
     }
     let wanted = [];
+    let allowBox = null;
     let leftOut = null;
     const SOFT_TAGS = /* @__PURE__ */ new Set(["ASIDE", "NAV", "DIALOG", "MENU"]);
     function skipReason(el) {
       const tag = el.tagName;
       if (/^murmur-/.test(el.id || "") || el.classList?.contains("murmur-read")) return "murmur";
-      if (el.isContentEditable || el.getAttribute("role") === "textbox") return "text box";
+      if ((el.isContentEditable || el.getAttribute("role") === "textbox") && !(allowBox && allowBox.contains(el)) && isComposer(el)) return "text box";
       const asked = wanted.length && wanted.some((w) => w === el || w.contains(el));
       const easy = asked || relaxed && tag === "ASIDE";
       if (SKIP_TAGS.has(tag) && !(easy && SOFT_TAGS.has(tag))) return "tag";
@@ -568,7 +569,7 @@
       return !!why;
     }
     function want(target) {
-      if (!target || !target.isConnected || isEditable(target) || (target.innerText || target.textContent || "").trim().length < 2) return false;
+      if (!target || !target.isConnected || isComposer(target) || (target.innerText || target.textContent || "").trim().length < 2) return false;
       let top = null;
       let why = "";
       for (let el = target; el && el !== document.documentElement; el = el.parentElement) {
@@ -1006,21 +1007,26 @@
     }
     function selectionPlan(selRange, onlySelection = false) {
       const root = pickRoot();
-      let all = buildSentences(document.body);
-      let hit = all.filter((s) => rangesIntersect(s.range, selRange));
-      if (!hit.length) {
-        const node = selRange.startContainer;
-        if (want(node.nodeType === Node.TEXT_NODE ? node.parentElement : node)) {
-          all = buildSentences(document.body);
-          hit = all.filter((s) => rangesIntersect(s.range, selRange));
+      allowBox = composerOf(selRange.startContainer);
+      try {
+        let all = buildSentences(document.body);
+        let hit = all.filter((s) => rangesIntersect(s.range, selRange));
+        if (!hit.length) {
+          const node = selRange.startContainer;
+          if (want(node.nodeType === Node.TEXT_NODE ? node.parentElement : node)) {
+            all = buildSentences(document.body);
+            hit = all.filter((s) => rangesIntersect(s.range, selRange));
+          }
         }
+        if (!hit.length) return { sentences: all, startIndex: 0 };
+        if (onlySelection) return { sentences: hit, startIndex: 0 };
+        const pool = root === document.body ? all : root.contains(selRange.startContainer) ? buildSentences(root) : all;
+        const idx = pool.findIndex((s) => rangesIntersect(s.range, selRange));
+        if (idx >= 0) return { sentences: pool, startIndex: idx };
+        return { sentences: hit, startIndex: 0 };
+      } finally {
+        allowBox = null;
       }
-      if (!hit.length) return { sentences: all, startIndex: 0 };
-      if (onlySelection) return { sentences: hit, startIndex: 0 };
-      const pool = root === document.body ? all : root.contains(selRange.startContainer) ? buildSentences(root) : all;
-      const idx = pool.findIndex((s) => rangesIntersect(s.range, selRange));
-      if (idx >= 0) return { sentences: pool, startIndex: idx };
-      return { sentences: hit, startIndex: 0 };
     }
     function start(mode) {
       hidePill();
@@ -1042,7 +1048,7 @@
       const selRange = sel && !sel.isCollapsed && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
       if ((mode === "selection" || mode === "selection-only") && !selRange) mode = "from-click";
       if (mode === "page" && selRange && selRange.toString().trim().length > 0) mode = "selection";
-      if (mode === "page" && !selRange && S.lastTextClick && Date.now() - S.lastTextClick.at < 6e5 && S.lastTextClick.el.isConnected && !isEditable(S.lastTextClick.el)) {
+      if (mode === "page" && !selRange && S.lastTextClick && Date.now() - S.lastTextClick.at < 6e5 && S.lastTextClick.el.isConnected && !isComposer(S.lastTextClick.el)) {
         mode = "from-click";
         S.lastClickTarget = S.lastTextClick.el;
       }
@@ -1238,7 +1244,7 @@
         const el = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
         const hit = el?.closest(EM);
         if (!hit) return null;
-        const attr = (hit.closest("[lang]")?.getAttribute("lang") || "").slice(0, 2).toLowerCase();
+        const attr = (hit.closest("[lang]:not(html):not(body)")?.getAttribute("lang") || "").slice(0, 2).toLowerCase();
         return { el: hit, lang: attr && attr !== "en" && SUPPORTED.includes(attr) ? attr : null };
       });
       const hints = new Array(words.length).fill(null);
@@ -1630,10 +1636,18 @@
     button:hover { background: #8577ff; }
     .tri { font-size: 13px; }
   `;
-    function isEditable(node) {
+    function composerOf(node) {
       const el = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
-      return !!el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"]');
+      const box = el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"]');
+      if (!box) return null;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(box.tagName)) return box;
+      let root = box;
+      while (root.parentElement?.isContentEditable) root = root.parentElement;
+      const labelled = (e) => e.hasAttribute("aria-label") || e.hasAttribute("placeholder") || e.hasAttribute("data-placeholder") || e.hasAttribute("aria-placeholder");
+      if (labelled(root) || labelled(box) || root.querySelector("[data-placeholder]") || root.closest("form")) return root;
+      return null;
     }
+    const isComposer = (node) => !!composerOf(node);
     function showPill(rect) {
       if (!S.pill) {
         const host = document.createElement("div");
@@ -1668,7 +1682,7 @@
       const text = sel.toString().trim();
       if (text.length < 2 || !/[\p{L}\p{N}]/u.test(text)) return hidePill();
       const range = sel.getRangeAt(0);
-      if (isEditable(range.startContainer) || isEditable(range.endContainer)) return hidePill();
+      if (isComposer(range.startContainer) || isComposer(range.endContainer)) return hidePill();
       if (S.bar && S.bar.host.contains(range.commonAncestorContainer)) return hidePill();
       const rects = range.getClientRects();
       const rect = rects[rects.length - 1] || range.getBoundingClientRect();
