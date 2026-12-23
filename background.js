@@ -53,14 +53,17 @@ function withFixed(s) {
 }
 
 // src/online.js
-var STOP_AT = typeof location !== "undefined" && location.protocol === "chrome-extension:" ? 5e5 : 3e5;
-function addUsage(saved, add, month = monthKey()) {
-  const base = saved && saved.month === month ? saved.chars : 0;
-  return { month, chars: base + (add || 0) };
+var inChrome = typeof location !== "undefined" && location.protocol === "chrome-extension:";
+var STOP_AT = inChrome ? monthKey() < "2027-02" ? 5e5 : 3e5 : 3e5;
+function addUsage(saved, add, month = monthKey(), spare = false) {
+  const base = saved && saved.month === month ? saved : { chars: 0, spare: 0 };
+  return { month, chars: (base.chars || 0) + (spare ? 0 : add || 0), spare: (base.spare || 0) + (spare ? add || 0 : 0) };
 }
-var monthKey = (d = /* @__PURE__ */ new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+function monthKey(d = /* @__PURE__ */ new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
 var state = {
-  usage: { month: monthKey(), chars: 0 },
+  usage: { month: monthKey(), chars: 0, spare: 0 },
   // grows as we read; seeded from settings
   pauseUntil: 0,
   // after a network failure or Google saying "too many", wait a bit
@@ -479,7 +482,7 @@ async function handle(msg, sender) {
     case "offscreen:online-usage":
       usageWrites = usageWrites.then(async () => {
         const { onlineUsage } = await chrome.storage.local.get("onlineUsage");
-        await chrome.storage.local.set({ onlineUsage: addUsage(onlineUsage, msg.usage?.add, msg.usage?.month) });
+        await chrome.storage.local.set({ onlineUsage: addUsage(onlineUsage, msg.usage?.add, msg.usage?.month, msg.usage?.spare) });
       }).catch(() => {
       });
       return usageWrites;

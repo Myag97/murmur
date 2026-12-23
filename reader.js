@@ -131934,16 +131934,33 @@ var ONLINE_VOICES = [
   { id: "Zubenelgenubi", desc: "casual" },
   { id: "Sadachbia", desc: "lively" }
 ];
-var STOP_AT = typeof location !== "undefined" && location.protocol === "chrome-extension:" ? 5e5 : 3e5;
-function addUsage(saved, add, month = monthKey()) {
-  const base = saved && saved.month === month ? saved.chars : 0;
-  return { month, chars: base + (add || 0) };
+var inChrome = typeof location !== "undefined" && location.protocol === "chrome-extension:";
+var STOP_AT = inChrome ? monthKey() < "2027-02" ? 5e5 : 3e5 : 3e5;
+var SPARE_STOP_AT = inChrome ? 24e5 : 7e5;
+var SPARE_VOICES = {
+  en: "en-GB-Wavenet-B",
+  fr: "fr-FR-Wavenet-G",
+  es: "es-US-Wavenet-B",
+  it: "it-IT-Wavenet-F",
+  pt: "pt-BR-Wavenet-B",
+  de: "de-DE-Wavenet-H",
+  ru: "ru-RU-Wavenet-B",
+  tr: "tr-TR-Wavenet-B",
+  ar: "ar-XA-Wavenet-B",
+  zh: "cmn-CN-Wavenet-B",
+  hi: "hi-IN-Wavenet-B"
+};
+function addUsage(saved, add, month = monthKey(), spare = false) {
+  const base = saved && saved.month === month ? saved : { chars: 0, spare: 0 };
+  return { month, chars: (base.chars || 0) + (spare ? 0 : add || 0), spare: (base.spare || 0) + (spare ? add || 0 : 0) };
 }
 var ENDPOINT = "https://texttospeech.googleapis.com/v1/text:synthesize";
 var TIMEOUT_MS = 8e3;
-var monthKey = (d3 = /* @__PURE__ */ new Date()) => `${d3.getFullYear()}-${String(d3.getMonth() + 1).padStart(2, "0")}`;
+function monthKey(d3 = /* @__PURE__ */ new Date()) {
+  return `${d3.getFullYear()}-${String(d3.getMonth() + 1).padStart(2, "0")}`;
+}
 var state = {
-  usage: { month: monthKey(), chars: 0 },
+  usage: { month: monthKey(), chars: 0, spare: 0 },
   // grows as we read; seeded from settings
   pauseUntil: 0,
   // after a network failure or Google saying "too many", wait a bit
@@ -131963,8 +131980,9 @@ function failed(why) {
 }
 function syncUsage(saved) {
   const m3 = monthKey();
-  if (state.usage.month !== m3) state.usage = { month: m3, chars: 0 };
+  if (state.usage.month !== m3) state.usage = { month: m3, chars: 0, spare: 0 };
   if (saved && saved.month === m3 && saved.chars > state.usage.chars) state.usage.chars = saved.chars;
+  if (saved && saved.month === m3 && saved.spare > state.usage.spare) state.usage.spare = saved.spare;
 }
 function usageNow(saved) {
   syncUsage(saved);
@@ -131980,11 +131998,24 @@ function whyNotOnline(settings2, lang) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "no internet";
   if (Date.now() < state.pauseUntil) return "Google was busy or out of reach; tried again in " + Math.ceil((state.pauseUntil - Date.now()) / 6e4) + " min";
   if (!ONLINE_LOCALES[lang || "en"]) return "Google has no voice for " + lang;
+  if (laneFor(settings2, lang)) return "";
   if (state.missing.has(ONLINE_LOCALES[lang || "en"] + ":" + speakerFor(settings2, lang))) return "Google does not have that voice in " + (lang || "en");
+  return `this month's free letters are used up (${state.usage.chars}; second voice ${state.usage.spare})`;
+}
+function usageLine(settings2, where) {
+  const { chars, spare } = usageNow(settings2.onlineUsage);
+  const n2 = (x2) => x2.toLocaleString();
+  const second = `${n2(spare)} of ${n2(SPARE_STOP_AT)}`;
+  if (chars < STOP_AT) return `On. This month: ${n2(chars)} of ${n2(STOP_AT)} free letters on this ${where}.`;
+  if (spare < SPARE_STOP_AT) return `The best voice's free letters are used up until next month. Google's second voice reads, also free: ${second} on this ${where}.`;
+  return "This month's free letters are used up; Murmur's own voices read until next month.";
+}
+function laneFor(settings2, lang, ignoreLimit = false) {
+  const l2 = lang || "en";
   syncUsage(settings2.onlineUsage);
-  const stop = settings2.onlineLimit || STOP_AT;
-  if (state.usage.chars >= stop) return `this month's free letters are used up (${state.usage.chars} of ${stop})`;
-  return "";
+  if (!state.missing.has(ONLINE_LOCALES[l2] + ":" + speakerFor(settings2, lang)) && (ignoreLimit || state.usage.chars < (settings2.onlineLimit || STOP_AT))) return "best";
+  if (ignoreLimit || !SPARE_VOICES[l2] || state.missing.has(SPARE_VOICES[l2])) return "";
+  return state.usage.spare < (settings2.onlineSpareLimit || SPARE_STOP_AT) ? "spare" : "";
 }
 function onlineReady(settings2, lang, { ignoreLimit = false } = {}) {
   if (!settings2?.onlineVoices || !settings2.googleKey) return false;
@@ -131993,9 +132024,7 @@ function onlineReady(settings2, lang, { ignoreLimit = false } = {}) {
   if (Date.now() < state.pauseUntil) return false;
   const locale = ONLINE_LOCALES[lang || "en"];
   if (!locale) return false;
-  if (state.missing.has(locale + ":" + speakerFor(settings2, lang))) return false;
-  syncUsage(settings2.onlineUsage);
-  return ignoreLimit || state.usage.chars < (settings2.onlineLimit || STOP_AT);
+  return !!laneFor(settings2, lang, ignoreLimit);
 }
 function base64ToBytes(b64) {
   const bin = atob(b64);
@@ -132028,9 +132057,10 @@ async function onlineSynthesize({ text, lang, settings: settings2, speakingRate 
   if (!onlineReady(settings2, lang, { ignoreLimit })) return null;
   const locale = ONLINE_LOCALES[lang || "en"];
   const speaker = speakerFor(settings2, lang);
+  const spare = laneFor(settings2, lang, ignoreLimit) === "spare";
   const body = {
     input: { text },
-    voice: { languageCode: locale, name: `${locale}-Chirp3-HD-${speaker}` },
+    voice: { languageCode: locale, name: spare ? SPARE_VOICES[lang || "en"] : `${locale}-Chirp3-HD-${speaker}` },
     audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24e3, speakingRate: Math.max(0.25, Math.min(2, speakingRate)) }
   };
   const ctl = new AbortController();
@@ -132055,7 +132085,10 @@ async function onlineSynthesize({ text, lang, settings: settings2, speakingRate 
       msg = (await res.json())?.error?.message || "";
     } catch {
     }
-    if (res.status === 400 && /voice|language/i.test(msg)) {
+    if (spare && res.status >= 400 && res.status < 500 && res.status !== 429) {
+      state.missing.add(SPARE_VOICES[lang || "en"]);
+      state.lastProblem = "Google's second voice did not work: " + (msg || res.status);
+    } else if (res.status === 400 && /voice|language/i.test(msg)) {
       state.missing.add(locale + ":" + speaker);
       state.lastProblem = "Google has no " + speaker + " voice for this language: " + msg;
       if (settings2.onlineVoiceByLang?.[lang || "en"]) {
@@ -132078,10 +132111,11 @@ async function onlineSynthesize({ text, lang, settings: settings2, speakingRate 
   }
   const { audio } = wavToFloat(base64ToBytes(json.audioContent));
   syncUsage(settings2.onlineUsage);
-  state.usage.chars += text.length;
+  if (spare) state.usage.spare += text.length;
+  else state.usage.chars += text.length;
   state.lastProblem = "";
   fails.length = 0;
-  onUsage?.({ month: state.usage.month, add: text.length });
+  onUsage?.({ month: state.usage.month, add: text.length, spare });
   return { audio, chars: text.length };
 }
 async function testOnlineVoice(key, speaker = "Charon", lang = "en") {
@@ -162349,7 +162383,7 @@ async function loadUsage() {
 var usageWrites = Promise.resolve();
 function saveUsage(u3) {
   usageWrites = usageWrites.then(async () => {
-    const usage = addUsage(await loadUsage(), u3?.add, u3?.month);
+    const usage = addUsage(await loadUsage(), u3?.add, u3?.month, u3?.spare);
     settings.onlineUsage = usage;
     if (isExt2 && chrome.storage?.local) await chrome.storage.local.set({ onlineUsage: usage });
     else localStorage.setItem("murmur:onlineUsage", JSON.stringify(usage));
@@ -163034,7 +163068,7 @@ document.addEventListener("keydown", (e2) => {
   if (e2.target.matches("textarea, input, select")) return;
   if (e2.code === "Space") {
     e2.preventDefault();
-    togglePlay();
+    if (!e2.repeat) togglePlay();
   } else if (e2.key === "ArrowRight") $3("next").click();
   else if (e2.key === "ArrowLeft") $3("prev").click();
 });
@@ -164166,13 +164200,11 @@ function renderOnline(problem) {
   $3("onlineVoices").checked = settings.onlineVoices !== false;
   $3("onlineVoice").value = settings.onlineVoice || "Sadaltager";
   if (settings.googleKey) $3("googleKey").placeholder = "Key saved (paste a new one to change it)";
-  const used = usageNow(settings.onlineUsage).chars;
   let text;
   if (problem) text = problem;
   else if (!settings.googleKey) text = "No key yet, so Murmur uses its own voices.";
   else if (settings.onlineVoices === false) text = "Off: Murmur uses its own voices.";
-  else if (used >= STOP_AT) text = "This month's free amount is used up; Murmur's own voices read until next month.";
-  else text = "On. This month: " + used.toLocaleString() + " of " + STOP_AT.toLocaleString() + " free letters on this device.";
+  else text = usageLine(settings, "device");
   $3("onlineStatus").textContent = text;
 }
 var onlineSrc = null;

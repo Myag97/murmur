@@ -97955,12 +97955,29 @@ var ONLINE_LOCALES = {
   ur: "ur-IN",
   sw: "sw-KE"
 };
-var STOP_AT = typeof location !== "undefined" && location.protocol === "chrome-extension:" ? 5e5 : 3e5;
+var inChrome = typeof location !== "undefined" && location.protocol === "chrome-extension:";
+var STOP_AT = inChrome ? monthKey() < "2027-02" ? 5e5 : 3e5 : 3e5;
+var SPARE_STOP_AT = inChrome ? 24e5 : 7e5;
+var SPARE_VOICES = {
+  en: "en-GB-Wavenet-B",
+  fr: "fr-FR-Wavenet-G",
+  es: "es-US-Wavenet-B",
+  it: "it-IT-Wavenet-F",
+  pt: "pt-BR-Wavenet-B",
+  de: "de-DE-Wavenet-H",
+  ru: "ru-RU-Wavenet-B",
+  tr: "tr-TR-Wavenet-B",
+  ar: "ar-XA-Wavenet-B",
+  zh: "cmn-CN-Wavenet-B",
+  hi: "hi-IN-Wavenet-B"
+};
 var ENDPOINT = "https://texttospeech.googleapis.com/v1/text:synthesize";
 var TIMEOUT_MS = 8e3;
-var monthKey = (d3 = /* @__PURE__ */ new Date()) => `${d3.getFullYear()}-${String(d3.getMonth() + 1).padStart(2, "0")}`;
+function monthKey(d3 = /* @__PURE__ */ new Date()) {
+  return `${d3.getFullYear()}-${String(d3.getMonth() + 1).padStart(2, "0")}`;
+}
 var state = {
-  usage: { month: monthKey(), chars: 0 },
+  usage: { month: monthKey(), chars: 0, spare: 0 },
   // grows as we read; seeded from settings
   pauseUntil: 0,
   // after a network failure or Google saying "too many", wait a bit
@@ -97980,8 +97997,9 @@ function failed(why) {
 }
 function syncUsage(saved) {
   const m3 = monthKey();
-  if (state.usage.month !== m3) state.usage = { month: m3, chars: 0 };
+  if (state.usage.month !== m3) state.usage = { month: m3, chars: 0, spare: 0 };
   if (saved && saved.month === m3 && saved.chars > state.usage.chars) state.usage.chars = saved.chars;
+  if (saved && saved.month === m3 && saved.spare > state.usage.spare) state.usage.spare = saved.spare;
 }
 function speakerFor(settings, lang) {
   return settings?.onlineVoiceByLang?.[lang || "en"] || settings?.onlineVoice || "Sadaltager";
@@ -97993,11 +98011,16 @@ function whyNotOnline(settings, lang) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "no internet";
   if (Date.now() < state.pauseUntil) return "Google was busy or out of reach; tried again in " + Math.ceil((state.pauseUntil - Date.now()) / 6e4) + " min";
   if (!ONLINE_LOCALES[lang || "en"]) return "Google has no voice for " + lang;
+  if (laneFor(settings, lang)) return "";
   if (state.missing.has(ONLINE_LOCALES[lang || "en"] + ":" + speakerFor(settings, lang))) return "Google does not have that voice in " + (lang || "en");
+  return `this month's free letters are used up (${state.usage.chars}; second voice ${state.usage.spare})`;
+}
+function laneFor(settings, lang, ignoreLimit = false) {
+  const l2 = lang || "en";
   syncUsage(settings.onlineUsage);
-  const stop = settings.onlineLimit || STOP_AT;
-  if (state.usage.chars >= stop) return `this month's free letters are used up (${state.usage.chars} of ${stop})`;
-  return "";
+  if (!state.missing.has(ONLINE_LOCALES[l2] + ":" + speakerFor(settings, lang)) && (ignoreLimit || state.usage.chars < (settings.onlineLimit || STOP_AT))) return "best";
+  if (ignoreLimit || !SPARE_VOICES[l2] || state.missing.has(SPARE_VOICES[l2])) return "";
+  return state.usage.spare < (settings.onlineSpareLimit || SPARE_STOP_AT) ? "spare" : "";
 }
 function onlineReady(settings, lang, { ignoreLimit = false } = {}) {
   if (!settings?.onlineVoices || !settings.googleKey) return false;
@@ -98006,9 +98029,7 @@ function onlineReady(settings, lang, { ignoreLimit = false } = {}) {
   if (Date.now() < state.pauseUntil) return false;
   const locale = ONLINE_LOCALES[lang || "en"];
   if (!locale) return false;
-  if (state.missing.has(locale + ":" + speakerFor(settings, lang))) return false;
-  syncUsage(settings.onlineUsage);
-  return ignoreLimit || state.usage.chars < (settings.onlineLimit || STOP_AT);
+  return !!laneFor(settings, lang, ignoreLimit);
 }
 function base64ToBytes(b64) {
   const bin = atob(b64);
@@ -98041,9 +98062,10 @@ async function onlineSynthesize({ text, lang, settings, speakingRate = 1, onUsag
   if (!onlineReady(settings, lang, { ignoreLimit })) return null;
   const locale = ONLINE_LOCALES[lang || "en"];
   const speaker = speakerFor(settings, lang);
+  const spare = laneFor(settings, lang, ignoreLimit) === "spare";
   const body = {
     input: { text },
-    voice: { languageCode: locale, name: `${locale}-Chirp3-HD-${speaker}` },
+    voice: { languageCode: locale, name: spare ? SPARE_VOICES[lang || "en"] : `${locale}-Chirp3-HD-${speaker}` },
     audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24e3, speakingRate: Math.max(0.25, Math.min(2, speakingRate)) }
   };
   const ctl = new AbortController();
@@ -98068,7 +98090,10 @@ async function onlineSynthesize({ text, lang, settings, speakingRate = 1, onUsag
       msg = (await res.json())?.error?.message || "";
     } catch {
     }
-    if (res.status === 400 && /voice|language/i.test(msg)) {
+    if (spare && res.status >= 400 && res.status < 500 && res.status !== 429) {
+      state.missing.add(SPARE_VOICES[lang || "en"]);
+      state.lastProblem = "Google's second voice did not work: " + (msg || res.status);
+    } else if (res.status === 400 && /voice|language/i.test(msg)) {
       state.missing.add(locale + ":" + speaker);
       state.lastProblem = "Google has no " + speaker + " voice for this language: " + msg;
       if (settings.onlineVoiceByLang?.[lang || "en"]) {
@@ -98091,10 +98116,11 @@ async function onlineSynthesize({ text, lang, settings, speakingRate = 1, onUsag
   }
   const { audio } = wavToFloat(base64ToBytes(json.audioContent));
   syncUsage(settings.onlineUsage);
-  state.usage.chars += text.length;
+  if (spare) state.usage.spare += text.length;
+  else state.usage.chars += text.length;
   state.lastProblem = "";
   fails.length = 0;
-  onUsage?.({ month: state.usage.month, add: text.length });
+  onUsage?.({ month: state.usage.month, add: text.length, spare });
   return { audio, chars: text.length };
 }
 
@@ -99082,6 +99108,8 @@ var engine = createEngine({
       send({ type: "offscreen:online-usage", usage: ev2.usage });
       if (ownVoiceWhy) send({ type: "offscreen:diag", text: "Google's voice is back" });
       ownVoiceWhy = "";
+      if (!!ev2.usage?.spare !== onSpare) send({ type: "offscreen:diag", text: ev2.usage?.spare ? "Google's second voice is reading: the best one's free letters are used up" : "Google's best voice is reading" });
+      onSpare = !!ev2.usage?.spare;
     } else if (ev2.type === "engine") {
       console.log("[murmur] voice engine:", ev2.engine, ev2.dtype, ev2.wordTiming ? "with word timing" : "without word timing");
       send({ type: "offscreen:diag", text: "voice runs on the " + (ev2.engine === "webgpu" ? "graphics chip" : ev2.dtype === "fp32" ? "processor (full voice)" : "processor (small voice)") });
@@ -99100,6 +99128,7 @@ var engine = createEngine({
 });
 var slowSaidAt = 0;
 var ownVoiceWhy = "";
+var onSpare = false;
 var appLink = watchApp(engine);
 {
   let last = performance.now();
