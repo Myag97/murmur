@@ -93790,7 +93790,7 @@ async function onlineSynthesize({ text, lang, settings, speakingRate = 1, onUsag
 
 // src/engine.js
 var PLAIN_MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
-var LOOKAHEAD = 3;
+var LOOKAHEAD = 6;
 var LOOKAHEAD_ONLINE = 8;
 var KEEP_BEHIND = 3;
 var SAMPLE_RATE2 = 24e3;
@@ -93887,6 +93887,8 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     made: /* @__PURE__ */ new Map(),
     // the last sentences made, by their words and voice: reading the same text again starts at once
     chain: Promise.resolve(),
+    jobs: [],
+    // sentences waiting to be made: the soonest needed goes first
     genVersion: 0,
     playToken: 0
   };
@@ -93952,7 +93954,17 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     } catch {
     }
   }
+  const cores = () => typeof navigator !== "undefined" && navigator.hardwareConcurrency || 1;
+  const phone = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || "");
+  const manyCores = () => typeof self !== "undefined" && !!self.crossOriginIsolated && !phone() && cores() >= 8;
+  function useCores(device) {
+    try {
+      if (device === "wasm" && manyCores()) __webpack_exports__env.backends.onnx.wasm.numThreads = Math.min(8, Math.round(cores() * 2 / 3));
+    } catch {
+    }
+  }
   async function loadTimed(device, dtype) {
+    useCores(device);
     files.clear();
     fromDisk = await modelCached(MODEL_ID, dtype);
     useHelper(device);
@@ -93978,13 +93990,13 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
   }
   async function loadModel() {
     const pref = forcedDevice || st2.settings.engine || "auto";
-    let attempts;
-    if (pref === "wasm") attempts = [["wasm", "q8"]];
-    else if (pref === "webgpu") attempts = [["webgpu", "fp32"]];
-    else attempts = await webgpuUsable() ? [["webgpu", "fp32"], ["wasm", "q8"]] : [["wasm", "q8"]];
+    const onProcessor = manyCores() && await modelCached(MODEL_ID, "fp32") ? [["wasm", "fp32", true], ["wasm", "q8"]] : [["wasm", "q8"]];
+    const chip = pref !== "wasm" && (pref === "webgpu" || await webgpuUsable());
+    if (pref !== "wasm" && !chip) emit("no-chip");
+    const attempts = pref === "webgpu" ? [["webgpu", "fp32"]] : [...chip ? [["webgpu", "fp32"]] : [], ...onProcessor];
     let lastErr = null;
-    for (const [device, dtype] of attempts) {
-      for (const [name, load] of [["timed", loadTimed], ["plain", loadPlain]]) {
+    for (const [device, dtype, timedOnly] of attempts) {
+      for (const [name, load] of timedOnly ? [["timed", loadTimed]] : [["timed", loadTimed], ["plain", loadPlain]]) {
         try {
           await load(device, dtype);
           st2.engine = device;
@@ -94231,8 +94243,17 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       st2.buffers.set(i3, { v: v3, item: kept });
       return Promise.resolve(kept);
     }
-    const work = st2.chain.then(() => generate(i3, v3));
-    st2.chain = work.catch(() => {
+    const work = new Promise((res, rej) => st2.jobs.push({ i: i3, v: v3, res, rej }));
+    st2.chain = st2.chain.then(async () => {
+      const far = (j2) => j2.v !== st2.genVersion ? -1 : j2.i >= st2.index ? j2.i - st2.index : 1e6 - j2.i;
+      let best = 0;
+      for (let k4 = 1; k4 < st2.jobs.length; k4++) if (far(st2.jobs[k4]) < far(st2.jobs[best])) best = k4;
+      const [job] = st2.jobs.splice(best, 1);
+      try {
+        job.res(await generate(job.i, job.v));
+      } catch (e2) {
+        job.rej(e2);
+      }
     });
     const forget = () => {
       if (st2.pending.get(i3)?.p === p3) st2.pending.delete(i3);
