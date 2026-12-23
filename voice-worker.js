@@ -93658,7 +93658,7 @@ var ONLINE_LOCALES = {
   ur: "ur-IN",
   sw: "sw-KE"
 };
-var STOP_AT = 3e5;
+var STOP_AT = typeof location !== "undefined" && location.protocol === "chrome-extension:" ? 5e5 : 3e5;
 var ENDPOINT = "https://texttospeech.googleapis.com/v1/text:synthesize";
 var TIMEOUT_MS = 8e3;
 var monthKey = (d3 = /* @__PURE__ */ new Date()) => `${d3.getFullYear()}-${String(d3.getMonth() + 1).padStart(2, "0")}`;

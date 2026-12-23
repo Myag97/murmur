@@ -1433,7 +1433,7 @@
     { id: "Zubenelgenubi", desc: "casual" },
     { id: "Sadachbia", desc: "lively" }
   ];
-  var STOP_AT = 3e5;
+  var STOP_AT = typeof location !== "undefined" && location.protocol === "chrome-extension:" ? 5e5 : 3e5;
   function addUsage(saved, add, month = monthKey()) {
     const base = saved && saved.month === month ? saved.chars : 0;
     return { month, chars: base + (add || 0) };
