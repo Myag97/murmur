@@ -93689,6 +93689,19 @@ function syncUsage(saved) {
 function speakerFor(settings, lang) {
   return settings?.onlineVoiceByLang?.[lang || "en"] || settings?.onlineVoice || "Sadaltager";
 }
+function whyNotOnline(settings, lang) {
+  if (!settings?.onlineVoices) return "Google's voices are switched off";
+  if (!settings.googleKey) return "there is no Google key";
+  if (settings.googleKey === state.badKey) return "Google refused the key";
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "no internet";
+  if (Date.now() < state.pauseUntil) return "Google was busy or out of reach; tried again in " + Math.ceil((state.pauseUntil - Date.now()) / 6e4) + " min";
+  if (!ONLINE_LOCALES[lang || "en"]) return "Google has no voice for " + lang;
+  if (state.missing.has(ONLINE_LOCALES[lang || "en"] + ":" + speakerFor(settings, lang))) return "Google does not have that voice in " + (lang || "en");
+  syncUsage(settings.onlineUsage);
+  const stop = settings.onlineLimit || STOP_AT;
+  if (state.usage.chars >= stop) return `this month's free letters are used up (${state.usage.chars} of ${stop})`;
+  return "";
+}
 function onlineReady(settings, lang, { ignoreLimit = false } = {}) {
   if (!settings?.onlineVoices || !settings.googleKey) return false;
   if (settings.googleKey === state.badKey) return false;
@@ -94138,6 +94151,7 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       r2.audio = matchLoudness(r2.audio, SAMPLE_RATE2);
       return r2;
     }
+    emit("own-voice", { why: whyNotOnline(settings, lang) || "Google gave no usable sound" });
     await ensureModel();
     const piperName = voice.startsWith("piper:") ? voice.slice(6) : foreign && ownVoice && PIPER_VOICES[lang] ? PIPER_VOICES[lang] : null;
     if (piperName) {

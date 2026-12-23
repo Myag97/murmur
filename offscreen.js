@@ -97986,6 +97986,19 @@ function syncUsage(saved) {
 function speakerFor(settings, lang) {
   return settings?.onlineVoiceByLang?.[lang || "en"] || settings?.onlineVoice || "Sadaltager";
 }
+function whyNotOnline(settings, lang) {
+  if (!settings?.onlineVoices) return "Google's voices are switched off";
+  if (!settings.googleKey) return "there is no Google key";
+  if (settings.googleKey === state.badKey) return "Google refused the key";
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "no internet";
+  if (Date.now() < state.pauseUntil) return "Google was busy or out of reach; tried again in " + Math.ceil((state.pauseUntil - Date.now()) / 6e4) + " min";
+  if (!ONLINE_LOCALES[lang || "en"]) return "Google has no voice for " + lang;
+  if (state.missing.has(ONLINE_LOCALES[lang || "en"] + ":" + speakerFor(settings, lang))) return "Google does not have that voice in " + (lang || "en");
+  syncUsage(settings.onlineUsage);
+  const stop = settings.onlineLimit || STOP_AT;
+  if (state.usage.chars >= stop) return `this month's free letters are used up (${state.usage.chars} of ${stop})`;
+  return "";
+}
 function onlineReady(settings, lang, { ignoreLimit = false } = {}) {
   if (!settings?.onlineVoices || !settings.googleKey) return false;
   if (settings.googleKey === state.badKey) return false;
@@ -98435,6 +98448,7 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       r2.audio = matchLoudness(r2.audio, SAMPLE_RATE2);
       return r2;
     }
+    emit("own-voice", { why: whyNotOnline(settings, lang) || "Google gave no usable sound" });
     await ensureModel();
     const piperName = voice.startsWith("piper:") ? voice.slice(6) : foreign && ownVoice && PIPER_VOICES[lang] ? PIPER_VOICES[lang] : null;
     if (piperName) {
@@ -99064,13 +99078,20 @@ var engine = createEngine({
       send({ type: "offscreen:state", state: ev2.state, detail: ev2.detail });
       if (ev2.state === "playing") appLink.wake();
     } else if (ev2.type === "ended") send({ type: "offscreen:ended" });
-    else if (ev2.type === "online-usage") send({ type: "offscreen:online-usage", usage: ev2.usage });
-    else if (ev2.type === "engine") {
+    else if (ev2.type === "online-usage") {
+      send({ type: "offscreen:online-usage", usage: ev2.usage });
+      if (ownVoiceWhy) send({ type: "offscreen:diag", text: "Google's voice is back" });
+      ownVoiceWhy = "";
+    } else if (ev2.type === "engine") {
       console.log("[murmur] voice engine:", ev2.engine, ev2.dtype, ev2.wordTiming ? "with word timing" : "without word timing");
       send({ type: "offscreen:diag", text: "voice runs on the " + (ev2.engine === "webgpu" ? "graphics chip" : ev2.dtype === "fp32" ? "processor (full voice)" : "processor (small voice)") });
     } else if (ev2.type === "no-chip") send({ type: "offscreen:diag", text: "Chrome gives no graphics chip (closing Chrome completely usually brings it back)" });
     else if (ev2.type === "odd-sound") send({ type: "offscreen:diag", text: `bad sound caught and made again: ${ev2.why} (${ev2.voice})` });
-    else if (ev2.type === "perf") console.log(`[murmur] sentence ${ev2.index}: ${ev2.audioMs} ms of audio made in ${ev2.ms} ms`);
+    else if (ev2.type === "own-voice") {
+      const why = ev2.why.replace(/\d+/g, "");
+      if (why !== ownVoiceWhy) send({ type: "offscreen:diag", text: "Murmur's own voice is reading: " + ev2.why });
+      ownVoiceWhy = why;
+    } else if (ev2.type === "perf") console.log(`[murmur] sentence ${ev2.index}: ${ev2.audioMs} ms of audio made in ${ev2.ms} ms`);
     if (ev2.type === "perf" && ev2.ms > ev2.audioMs && ev2.ms > 1500 && Date.now() - slowSaidAt > 6e4) {
       slowSaidAt = Date.now();
       send({ type: "offscreen:diag", text: `slow sentence: ${(ev2.audioMs / 1e3).toFixed(1)} s of speech took ${(ev2.ms / 1e3).toFixed(1)} s to make (${ev2.online ? "Google's voice" : "Murmur's own voice"})` });
@@ -99078,6 +99099,7 @@ var engine = createEngine({
   }
 });
 var slowSaidAt = 0;
+var ownVoiceWhy = "";
 var appLink = watchApp(engine);
 {
   let last = performance.now();

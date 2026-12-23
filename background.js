@@ -571,8 +571,6 @@ async function handle(msg, sender) {
       if (msg.cmd === "stop") return stopAll();
       return { ok: false };
     }
-    case "reader:voice-on":
-      return { ok: true };
     case "settings-changed": {
       if (await offscreenExists()) {
         const { voiceOnProcessorUntil } = await chrome.storage.session.get("voiceOnProcessorUntil").catch(() => ({}));

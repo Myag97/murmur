@@ -106047,6 +106047,14 @@ function startsWithVowel(ps3) {
   }
   return null;
 }
+async function knownWord() {
+  const lex = await getLexicon("a");
+  return (word) => {
+    if (new RegExp("\\p{Ll}\\p{Lu}", "u").test(word)) return word in lex.gold || word in lex.silver;
+    const w3 = word.toLowerCase();
+    return !!(lex.has(w3) || lex.stemS(w3) || lex.stemEd(w3) || lex.stemIng(w3));
+  };
+}
 
 // node_modules/pinyin-pro/dist/esm/common/constant.mjs
 var DoubleUnicodePrefixReg = /^[\uD800-\uDBFF]$/;
@@ -131965,6 +131973,19 @@ function usageNow(saved) {
 function speakerFor(settings2, lang) {
   return settings2?.onlineVoiceByLang?.[lang || "en"] || settings2?.onlineVoice || "Sadaltager";
 }
+function whyNotOnline(settings2, lang) {
+  if (!settings2?.onlineVoices) return "Google's voices are switched off";
+  if (!settings2.googleKey) return "there is no Google key";
+  if (settings2.googleKey === state.badKey) return "Google refused the key";
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "no internet";
+  if (Date.now() < state.pauseUntil) return "Google was busy or out of reach; tried again in " + Math.ceil((state.pauseUntil - Date.now()) / 6e4) + " min";
+  if (!ONLINE_LOCALES[lang || "en"]) return "Google has no voice for " + lang;
+  if (state.missing.has(ONLINE_LOCALES[lang || "en"] + ":" + speakerFor(settings2, lang))) return "Google does not have that voice in " + (lang || "en");
+  syncUsage(settings2.onlineUsage);
+  const stop = settings2.onlineLimit || STOP_AT;
+  if (state.usage.chars >= stop) return `this month's free letters are used up (${state.usage.chars} of ${stop})`;
+  return "";
+}
 function onlineReady(settings2, lang, { ignoreLimit = false } = {}) {
   if (!settings2?.onlineVoices || !settings2.googleKey) return false;
   if (settings2.googleKey === state.badKey) return false;
@@ -132438,6 +132459,7 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       r2.audio = matchLoudness(r2.audio, SAMPLE_RATE2);
       return r2;
     }
+    emit("own-voice", { why: whyNotOnline(settings2, lang) || "Google gave no usable sound" });
     await ensureModel();
     const piperName = voice.startsWith("piper:") ? voice.slice(6) : foreign && ownVoice && PIPER_VOICES[lang] ? PIPER_VOICES[lang] : null;
     if (piperName) {
@@ -161928,6 +161950,68 @@ function speedButtons({ minus, plus, label, get, set, wait = 500 }) {
   };
 }
 
+// src/ligatures.js
+var JOINED = ["ff", "ti", "fi", "fl", "tt", "ffi", "ffl", "ft", "tti"];
+var WORD2 = /[\p{L}\p{N}]+/gu;
+var ODD = new RegExp("(?<=\\p{Ll})(?:\\p{Lu}|\\d(?=\\p{Ll})|[^\\p{Ll}\\p{Lu}\\d])", "gu");
+var oddPlaces = (w3) => [...w3.matchAll(ODD)].map((m3) => m3.index);
+function looksMislabelled(text) {
+  for (const [w3] of text.matchAll(WORD2)) if (new RegExp("^\\p{L}?\\p{Ll}", "u").test(w3) && oddPlaces(w3).length) return true;
+  return false;
+}
+function repairJoined(texts, known) {
+  const seen = /* @__PURE__ */ new Map();
+  const votes = /* @__PURE__ */ new Map();
+  const unsure = [];
+  for (const t2 of texts) {
+    for (const [w3] of t2.matchAll(WORD2)) {
+      if (seen.has(w3)) continue;
+      seen.set(w3, null);
+      const at = oddPlaces(w3);
+      if (!at.length || at.length > 3 || known(w3)) continue;
+      const hits = [];
+      const chars = [...new Set(at.map((i3) => w3[i3]))];
+      const tryAll = (n2, chosen) => {
+        if (n2 === chars.length) {
+          let out = "";
+          for (let i3 = 0; i3 < w3.length; i3++) out += at.includes(i3) ? chosen[chars.indexOf(w3[i3])] : w3[i3];
+          if (known(out)) hits.push({ out, chosen: [...chosen] });
+          return;
+        }
+        for (const j2 of JOINED) tryAll(n2 + 1, [...chosen, j2]);
+      };
+      tryAll(0, []);
+      if (!hits.length) {
+        unsure.push({ w: w3, at });
+        continue;
+      }
+      unsure.push({ w: w3, at, hits, chars });
+      if (hits.length === 1 && hits[0].out.length >= 5) {
+        chars.forEach((c3, k4) => {
+          if (!votes.has(c3)) votes.set(c3, /* @__PURE__ */ new Map());
+          const v3 = votes.get(c3);
+          v3.set(hits[0].chosen[k4], (v3.get(hits[0].chosen[k4]) || 0) + 1);
+        });
+      }
+    }
+  }
+  if (!votes.size) return texts;
+  const best = new Map([...votes].map(([c3, v3]) => [c3, [...v3].sort((a2, b3) => b3[1] - a2[1])[0]]));
+  for (const { w: w3, at, hits, chars } of unsure) {
+    if (hits) {
+      const agreed = hits.find((h3) => chars.every((c3, k4) => best.get(c3)?.[0] === h3.chosen[k4]));
+      const pick = agreed || (hits.length === 1 && hits[0].out.length >= 5 ? hits[0] : null);
+      if (pick) seen.set(w3, pick.out);
+    } else if (new RegExp("^\\p{Ll}{2}", "u").test(w3) && at.every((i3) => (best.get(w3[i3])?.[1] || 0) >= 3 && new RegExp("\\p{Ll}", "u").test(w3[i3 + 1] || ""))) {
+      seen.set(w3, [...w3].map((c3, i3) => at.includes(i3) ? best.get(c3)[0] : c3).join(""));
+    }
+  }
+  const proven = (c3) => (best.get(c3)?.[1] || 0) >= 3;
+  return texts.map(
+    (t2) => t2.replace(WORD2, (w3) => seen.get(w3) || w3).replace(new RegExp("(?<=\\p{Ll})\\p{Lu}(?=[-\\u00ad]\\s*$)", "u"), (c3) => proven(c3) ? best.get(c3)[0] : c3)
+  );
+}
+
 // src/drive.js
 var DRIVE_CLIENT_ID = "994864521807-e2l6vkinu5n6sh8sblc2msqt38jlhk7d.apps.googleusercontent.com";
 var SCOPE = "https://www.googleapis.com/auth/drive.file";
@@ -162431,8 +162515,7 @@ function backgroundVoice(onEvent) {
     }
   };
 }
-var appLink = isExt2 ? { wake() {
-} } : watchApp(localEngine);
+if (!isExt2) watchApp(localEngine);
 var eta = makeEta();
 function timeLeft() {
   if (current < 0) return "";
@@ -162670,7 +162753,7 @@ async function dbDelete(key) {
   });
 }
 var fileKeyOf = (file) => hash(`${file.name}|${file.size}`);
-var BLOCKS_VERSION = 4;
+var BLOCKS_VERSION = 5;
 var carryPlace = null;
 async function rememberDoc(file, blocks = null) {
   if (!docKey || !file || file.size > 80 * 1024 * 1024) return;
@@ -163165,6 +163248,17 @@ async function pdfToBlocks(data2, onProgress, reuse = null) {
     }
     lines.sort((a2, b3) => b3.y - a2.y);
     pages.push(lines.filter((l2) => l2.text));
+  }
+  const typedLines = pages.filter((ls2) => !ls2.prebuilt).flat();
+  if (typedLines.some((l2) => looksMislabelled(l2.text))) {
+    try {
+      const fixed = repairJoined(typedLines.map((l2) => l2.text), await knownWord());
+      typedLines.forEach((l2, i3) => {
+        l2.text = fixed[i3];
+      });
+    } catch (e2) {
+      console.warn("[murmur] could not check the joined letters", e2);
+    }
   }
   const zone = (l2) => l2.rel > 0.9 || l2.rel < 0.1;
   const keyOf = (l2) => l2.text.toLowerCase().replace(/[^\p{L}]/gu, "").slice(0, 40);
