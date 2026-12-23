@@ -93788,6 +93788,71 @@ async function onlineSynthesize({ text, lang, settings, speakingRate = 1, onUsag
   return { audio, chars: text.length };
 }
 
+// src/sound-check.js
+var HOP = 0.01;
+function longestNoise(x2, rate = 24e3) {
+  const hop = Math.round(rate * HOP);
+  const q2 = 4;
+  const low = new Float32Array(Math.floor(x2.length / q2));
+  for (let i3 = 0; i3 < low.length; i3++) low[i3] = (x2[i3 * q2] + x2[i3 * q2 + 1] + x2[i3 * q2 + 2] + x2[i3 * q2 + 3]) / q2;
+  const lr = rate / q2;
+  const W2 = Math.round(lr * 0.03);
+  const lagA = Math.round(lr / 400), lagB = Math.round(lr / 60);
+  const n2 = Math.floor(x2.length / hop);
+  const level = new Float32Array(n2);
+  for (let k4 = 0; k4 < n2; k4++) {
+    let e2 = 0;
+    for (let i3 = k4 * hop, z2 = i3 + hop; i3 < z2; i3++) e2 += x2[i3] * x2[i3];
+    level[k4] = Math.sqrt(e2 / hop);
+  }
+  const loud = [...level].sort((a2, b3) => a2 - b3)[Math.floor(n2 * 0.9)] || 0;
+  if (loud < 3e-3) return 0;
+  let run2 = 0, worst = 0;
+  for (let k4 = 0; k4 < n2; k4++) {
+    let noisy = false;
+    const s3 = Math.round(k4 * hop / q2);
+    if (level[k4] > loud * 0.35 && s3 + W2 + lagB < low.length) {
+      let best = 0, e0 = 1e-9;
+      for (let i3 = 0; i3 < W2; i3++) e0 += low[s3 + i3] * low[s3 + i3];
+      for (let lag = lagA; lag <= lagB && best < 0.5; lag++) {
+        let c3 = 0, e1 = 1e-9;
+        for (let i3 = 0; i3 < W2; i3++) {
+          c3 += low[s3 + i3] * low[s3 + i3 + lag];
+          e1 += low[s3 + i3 + lag] * low[s3 + i3 + lag];
+        }
+        best = Math.max(best, c3 / Math.sqrt(e0 * e1));
+      }
+      noisy = best < 0.5;
+    }
+    run2 = noisy ? run2 + 1 : 0;
+    if (run2 > worst) worst = run2;
+  }
+  return worst * HOP;
+}
+function spokenLetters(text) {
+  let n2 = 0;
+  for (const w3 of String(text).split(/\s+/)) {
+    const letters = (w3.match(new RegExp("\\p{L}", "gu")) || []).length;
+    const digits = (w3.match(new RegExp("\\p{N}", "gu")) || []).length;
+    const signs = (w3.match(/[%$€£&+=°/@#§]/g) || []).length;
+    n2 += (letters > 1 && w3 === w3.toUpperCase() ? letters * 3 : letters) + digits * 6 + signs * 6 + 1;
+  }
+  return n2;
+}
+var LETTERS = /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{N}\p{P}\p{S}\p{Z}\s]+$/u;
+function soundProblem(x2, rate, text, speed = 1) {
+  if (!x2 || x2.length < rate * 0.1) return "";
+  for (let i3 = 0; i3 < x2.length; i3 += 7) if (!Number.isFinite(x2[i3])) return "broken sound";
+  const secs = x2.length / rate * speed;
+  if (LETTERS.test(text)) {
+    const n2 = spokenLetters(text);
+    if (secs > 3 + n2 * 0.16) return `${secs.toFixed(1)} s for ${n2} letters`;
+    if (n2 > 40 && secs < n2 * 0.022) return `only ${secs.toFixed(1)} s for ${n2} letters`;
+  }
+  const noise = longestNoise(x2, rate);
+  return noise * speed > 0.3 ? `noise for ${noise.toFixed(1)} s` : "";
+}
+
 // src/engine.js
 var PLAIN_MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
 var LOOKAHEAD = 6;
@@ -93902,7 +93967,7 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     emit("state", { state: status, detail });
   };
   function getCtx() {
-    if (!st2.ctx) st2.ctx = new AudioContext({ sampleRate: SAMPLE_RATE2 });
+    if (!st2.ctx) st2.ctx = new AudioContext({ sampleRate: SAMPLE_RATE2, latencyHint: 0.1 });
     return st2.ctx;
   }
   const files = /* @__PURE__ */ new Map();
@@ -94052,7 +94117,18 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
     const { modelSpeed, squeeze } = splitSpeed(wanted);
     const opts = { voice, speed: modelSpeed / f3, lang: lang || "en" };
     let r2;
-    const online = await onlineSynthesize({ text, lang: lang || "en", settings, speakingRate: modelSpeed, onUsage: (usage) => emit("online-usage", { usage }) }).catch(() => null);
+    const ask = () => onlineSynthesize({ text, lang: lang || "en", settings, speakingRate: modelSpeed, onUsage: (usage) => emit("online-usage", { usage }) }).catch(() => null);
+    let online = await ask();
+    let odd = online && soundProblem(online.audio, SAMPLE_RATE2, text, modelSpeed);
+    if (odd) {
+      emit("odd-sound", { why: odd, voice: "Google's voice" });
+      online = await ask();
+      odd = online && soundProblem(online.audio, SAMPLE_RATE2, text, modelSpeed);
+      if (odd) {
+        emit("odd-sound", { why: odd + ", the second time", voice: "Google's voice" });
+        online = null;
+      }
+    }
     if (online && online.audio.length > 100) {
       r2 = { audio: online.audio, ...spreadWords(text, online.audio) };
       if (squeeze > 1.01) {
@@ -94073,7 +94149,13 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
       return r2;
     }
     if (st2.timed) {
-      const t2 = await synthesize({ model: st2.timed.model, vocab: st2.timed.vocab, text, ...opts });
+      const make = () => synthesize({ model: st2.timed.model, vocab: st2.timed.vocab, text, ...opts });
+      let t2 = await make();
+      const odd2 = soundProblem(t2.audio, SAMPLE_RATE2, text, opts.speed);
+      if (odd2) {
+        emit("odd-sound", { why: odd2, voice: "Murmur's own voice" });
+        t2 = await make();
+      }
       r2 = { audio: t2.audio, starts: t2.starts, ends: t2.ends };
     } else {
       const raw = await st2.tts.generate(text, { ...opts, voice: baseVoice(opts.voice) });
