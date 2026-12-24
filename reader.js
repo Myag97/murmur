@@ -165921,15 +165921,156 @@ async function renderAsync(data2, bodyContainer, styleContainer, userOptions) {
   return doc;
 }
 
-// src/word-pages.js
+// src/page-text.js
 var LETTER = /[\p{L}\p{N}]/gu;
 var lettersOf = (t2) => (String(t2 || "").match(LETTER) || []).join("");
+var CSS_HIGHLIGHTS = typeof window !== "undefined" ? window.CSS?.highlights : null;
+var MARK_CSS = `
+  ::highlight(murmur-page) { background-color: rgba(255, 214, 74, .42); }
+  ::highlight(murmur-page-word) { background-color: #ffc91f; color: #141414; }
+`;
+function pageText({ file, host, root, body, page, most = 1.5, whole = false, dispose = () => {
+} }) {
+  const nodes = [];
+  const nodeOf = [];
+  const offOf = [];
+  let text = "";
+  const spans = /* @__PURE__ */ new Map();
+  const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  for (let n2 = walk.nextNode(); n2; n2 = walk.nextNode()) {
+    if (n2.parentElement.closest("header,footer,style")) continue;
+    const slide = Number(n2.parentElement.closest("[data-slide]")?.dataset.slide) || 0;
+    const k4 = nodes.push(n2) - 1;
+    const parts = [];
+    for (const m3 of n2.data.matchAll(LETTER)) {
+      parts.push(m3[0]);
+      for (let j2 = 0; j2 < m3[0].length; j2++) {
+        nodeOf.push(k4);
+        offOf.push(m3.index + j2);
+      }
+    }
+    const before = text.length;
+    text += parts.join("");
+    if (slide) spans.set(slide, [spans.get(slide)?.[0] ?? before, text.length]);
+  }
+  let spots = /* @__PURE__ */ new Map();
+  let order = [];
+  const mark = (name) => {
+    let h4 = CSS_HIGHLIGHTS?.get(name);
+    if (!h4 && CSS_HIGHLIGHTS) CSS_HIGHLIGHTS.set(name, h4 = new Highlight());
+    return h4;
+  };
+  function rangeOf(a2, z2, wide) {
+    const r2 = document.createRange();
+    const n1 = nodes[nodeOf[a2]];
+    const n2 = nodes[nodeOf[z2 - 1]];
+    let from = offOf[a2];
+    let to2 = offOf[z2 - 1] + 1;
+    if (wide) {
+      while (from > 0 && /[^\s\p{L}\p{N}]/u.test(n1.data[from - 1])) from--;
+      while (to2 < n2.data.length && /[^\s\p{L}\p{N}]/u.test(n2.data[to2])) to2++;
+    }
+    r2.setStart(n1, from);
+    r2.setEnd(n2, to2);
+    return r2;
+  }
+  return {
+    file,
+    host,
+    root,
+    letters: text.length,
+    pages: () => root.querySelectorAll(page).length,
+    // Where each sentence stands. Returns how many were found.
+    // pageOf: the slide a sentence is on. Slides are read in another order than they are drawn, so
+    // there each one is looked for on its own slide, in a place not taken yet.
+    place(sentences2, pageOf = () => 0) {
+      const taken = /* @__PURE__ */ new Map();
+      spots = /* @__PURE__ */ new Map();
+      order = [];
+      let at = 0;
+      for (const [i3, s3] of sentences2.entries()) {
+        const want = lettersOf(s3.raw);
+        if (!want) continue;
+        const span = spans.get(pageOf(s3));
+        if (span) {
+          const used = taken.get(pageOf(s3)) || [];
+          taken.set(pageOf(s3), used);
+          for (let a3 = text.indexOf(want, span[0]); a3 >= 0 && a3 + want.length <= span[1]; a3 = text.indexOf(want, a3 + 1)) {
+            const z2 = a3 + want.length;
+            if (used.some(([p3, q3]) => a3 < q3 && z2 > p3)) continue;
+            used.push([a3, z2]);
+            spots.set(s3, [a3, z2]);
+            order.push({ a: a3, z: z2, i: i3 });
+            break;
+          }
+          continue;
+        }
+        let a2 = text.indexOf(want, at);
+        if (a2 < 0 || want.length < 12 && a2 - at > 3e3) a2 = -1;
+        const ahead = a2 >= 0;
+        if (!ahead && want.length >= 12) a2 = text.indexOf(want);
+        if (a2 < 0) continue;
+        spots.set(s3, [a2, a2 + want.length]);
+        order.push({ a: a2, z: a2 + want.length, i: i3 });
+        if (ahead) at = a2 + want.length;
+      }
+      order.sort((x2, y3) => x2.a - y3.a);
+      return order.length;
+    },
+    sentence(s3) {
+      const p3 = spots.get(s3);
+      mark("murmur-page")?.clear();
+      mark("murmur-page-word")?.clear();
+      if (!p3) return null;
+      const r2 = rangeOf(p3[0], p3[1], true);
+      mark("murmur-page")?.add(r2);
+      return r2;
+    },
+    // from, to: letters counted from the start of the sentence.
+    word(s3, from, to2) {
+      const p3 = spots.get(s3);
+      mark("murmur-page-word")?.clear();
+      if (!p3 || to2 <= from || p3[0] + to2 > p3[1]) return null;
+      const r2 = rangeOf(p3[0] + from, p3[0] + to2, false);
+      mark("murmur-page-word")?.add(r2);
+      return r2;
+    },
+    // The sentence at (or nearest after) a click; -1 when there is none.
+    sentenceAt(x2, y3) {
+      const c3 = document.caretPositionFromPoint?.(x2, y3, { shadowRoots: [root] });
+      let node = c3?.offsetNode;
+      let off = c3?.offset || 0;
+      if (node && node.nodeType !== 3) {
+        const inner = document.createTreeWalker(node.childNodes[off] || node, NodeFilter.SHOW_TEXT).nextNode();
+        node = inner || node;
+        off = 0;
+      }
+      const k4 = nodes.indexOf(node);
+      if (k4 < 0) {
+        const n2 = Number(root.elementFromPoint(x2, y3)?.closest?.("[data-slide]")?.dataset.slide) || 0;
+        return n2 && spans.has(n2) ? Math.min(...order.filter((o3) => o3.a >= spans.get(n2)[0] && o3.z <= spans.get(n2)[1]).map((o3) => o3.i), Infinity) : -1;
+      }
+      let g3 = nodeOf.findIndex((n2, j2) => n2 > k4 || n2 === k4 && offOf[j2] >= off);
+      if (g3 < 0) g3 = text.length - 1;
+      return (order.find((o3) => o3.z > g3) || order[order.length - 1])?.i ?? -1;
+    },
+    // As wide as the window allows, up to `most` times its own size (a slide: also no taller than the window).
+    fit(width, height) {
+      host.style.zoom = "1";
+      const all = [...root.querySelectorAll(page)];
+      const w3 = Math.max(1, ...all.map((p3) => p3.offsetWidth));
+      const tall = whole ? height / Math.max(1, ...all.map((p3) => p3.offsetHeight)) : Infinity;
+      host.style.zoom = String(Math.max(0.2, Math.min(most, width / w3, tall)));
+    },
+    dispose
+  };
+}
+
+// src/word-pages.js
 var CSS2 = `
   .docx-wrapper { background: transparent !important; padding: 0 !important; display: flex; flex-flow: column; align-items: center; }
   section.docx { background: #fff; color: #000; cursor: pointer; margin: 0 0 14px !important; box-shadow: 0 4px 18px rgba(0,0,0,.25) !important; box-sizing: border-box; }
   section.docx a { color: inherit; }
-  ::highlight(murmur-page) { background-color: rgba(255, 214, 74, .42); }
-  ::highlight(murmur-page-word) { background-color: #ffc91f; color: #141414; }
 `;
 function cutIntoPages(section) {
   const style = getComputedStyle(section);
@@ -165979,119 +166120,13 @@ async function drawWordPages(file, box) {
   const styles = document.createElement("div");
   const body = document.createElement("div");
   const mine = document.createElement("style");
-  mine.textContent = CSS2;
+  mine.textContent = CSS2 + MARK_CSS;
   root.append(styles, mine, body);
   box.replaceChildren(host);
   await renderAsync(await file.arrayBuffer(), body, styles, { ignoreLastRenderedPageBreak: false, renderAltChunks: false, renderComments: false, renderChanges: false });
   for (const section of [...body.querySelectorAll("section.docx")]) cutIntoPages(section);
-  const nodes = [];
-  const nodeOf = [];
-  const offOf = [];
-  let text = "";
-  const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-  for (let n2 = walk.nextNode(); n2; n2 = walk.nextNode()) {
-    if (n2.parentElement.closest("header,footer,style")) continue;
-    const k4 = nodes.push(n2) - 1;
-    const parts = [];
-    for (const m3 of n2.data.matchAll(LETTER)) {
-      parts.push(m3[0]);
-      for (let j2 = 0; j2 < m3[0].length; j2++) {
-        nodeOf.push(k4);
-        offOf.push(m3.index + j2);
-      }
-    }
-    text += parts.join("");
-  }
-  let spots = /* @__PURE__ */ new Map();
-  let order = [];
-  const mark = (name) => {
-    let h4 = CSS_HIGHLIGHTS?.get(name);
-    if (!h4 && CSS_HIGHLIGHTS) CSS_HIGHLIGHTS.set(name, h4 = new Highlight());
-    return h4;
-  };
-  function rangeOf(a2, z2, wide) {
-    const r2 = document.createRange();
-    const n1 = nodes[nodeOf[a2]];
-    const n2 = nodes[nodeOf[z2 - 1]];
-    let from = offOf[a2];
-    let to2 = offOf[z2 - 1] + 1;
-    if (wide) {
-      while (from > 0 && /[^\s\p{L}\p{N}]/u.test(n1.data[from - 1])) from--;
-      while (to2 < n2.data.length && /[^\s\p{L}\p{N}]/u.test(n2.data[to2])) to2++;
-    }
-    r2.setStart(n1, from);
-    r2.setEnd(n2, to2);
-    return r2;
-  }
-  return {
-    file,
-    host,
-    root,
-    letters: text.length,
-    pages: () => root.querySelectorAll("section.docx").length,
-    // Where each sentence stands. Returns how many were found.
-    place(sentences2) {
-      spots = /* @__PURE__ */ new Map();
-      order = [];
-      let at = 0;
-      for (const [i3, s3] of sentences2.entries()) {
-        const want = lettersOf(s3.raw);
-        if (!want) continue;
-        let a2 = text.indexOf(want, at);
-        if (a2 < 0 || want.length < 12 && a2 - at > 3e3) a2 = -1;
-        const ahead = a2 >= 0;
-        if (!ahead && want.length >= 12) a2 = text.indexOf(want);
-        if (a2 < 0) continue;
-        spots.set(s3, [a2, a2 + want.length]);
-        order.push({ a: a2, z: a2 + want.length, i: i3 });
-        if (ahead) at = a2 + want.length;
-      }
-      order.sort((x2, y3) => x2.a - y3.a);
-      return order.length;
-    },
-    sentence(s3) {
-      const p3 = spots.get(s3);
-      mark("murmur-page")?.clear();
-      mark("murmur-page-word")?.clear();
-      if (!p3) return null;
-      const r2 = rangeOf(p3[0], p3[1], true);
-      mark("murmur-page")?.add(r2);
-      return r2;
-    },
-    // from, to: letters counted from the start of the sentence.
-    word(s3, from, to2) {
-      const p3 = spots.get(s3);
-      mark("murmur-page-word")?.clear();
-      if (!p3 || to2 <= from || p3[0] + to2 > p3[1]) return null;
-      const r2 = rangeOf(p3[0] + from, p3[0] + to2, false);
-      mark("murmur-page-word")?.add(r2);
-      return r2;
-    },
-    // The sentence at (or nearest after) a click; -1 when there is none.
-    sentenceAt(x2, y3) {
-      const c3 = document.caretPositionFromPoint?.(x2, y3, { shadowRoots: [root] });
-      let node = c3?.offsetNode;
-      let off = c3?.offset || 0;
-      if (node && node.nodeType !== 3) {
-        const inner = document.createTreeWalker(node.childNodes[off] || node, NodeFilter.SHOW_TEXT).nextNode();
-        node = inner || node;
-        off = 0;
-      }
-      const k4 = nodes.indexOf(node);
-      if (k4 < 0) return -1;
-      let g3 = nodeOf.findIndex((n2, j2) => n2 > k4 || n2 === k4 && offOf[j2] >= off);
-      if (g3 < 0) g3 = text.length - 1;
-      return (order.find((o3) => o3.z > g3) || order[order.length - 1])?.i ?? -1;
-    },
-    // As wide as the window allows, up to one and a half times the paper's own size.
-    fit(width) {
-      host.style.zoom = "1";
-      const w3 = Math.max(1, ...[...root.querySelectorAll("section.docx")].map((p3) => p3.offsetWidth));
-      host.style.zoom = String(Math.max(0.3, Math.min(1.5, width / w3)));
-    }
-  };
+  return pageText({ file, host, root, body, page: "section.docx" });
 }
-var CSS_HIGHLIGHTS = typeof window !== "undefined" ? window.CSS?.highlights : null;
 
 // src/picture-page.js
 var isPicture = (ext, type) => /^(png|jpe?g|webp|gif|bmp|avif)$/.test(ext) || /^image\/(png|jpeg|webp|gif|bmp|avif)$/.test(type || "");
@@ -167641,37 +167676,50 @@ var pageCrop = /* @__PURE__ */ new Map();
 function pagesAvailable() {
   return !!wordFile || !!pdfDoc && pdfSizes.length > 0;
 }
+var isSlides = (file) => /\.pptx$/i.test(file?.name || "") || /presentationml\.presentation/.test(file?.type || "");
+var slidesPart = null;
+var slidesCode = () => slidesPart ||= import(new URL("slides.js", location.href).href).catch((e2) => {
+  slidesPart = null;
+  throw e2;
+});
+function dropWordPages() {
+  wordPages?.dispose();
+  wordPages = null;
+}
+function fitWordPages() {
+  wordPages.fit(mainEl.clientWidth - 24, window.innerHeight - mainEl.getBoundingClientRect().top - ($3("play").closest("footer").offsetHeight || 70) - 20);
+}
 var mainEl = document.querySelector("main");
 var wordDrawing = 0;
 async function buildWordPages() {
   const file = wordFile;
   const my2 = ++wordDrawing;
   if (!wordPages || wordPages.file !== file) {
-    wordPages = null;
+    dropWordPages();
     try {
-      const drawn = await drawWordPages(file, $3("pages"));
-      if (my2 !== wordDrawing || file !== wordFile) return;
+      const drawn = isSlides(file) ? await (await slidesCode()).drawSlides(file, $3("pages")) : await drawWordPages(file, $3("pages"));
+      if (my2 !== wordDrawing || file !== wordFile) return void drawn.dispose();
       wordPages = drawn;
       wordPages.host.addEventListener("click", (e2) => {
         e2.preventDefault();
         const i3 = wordPages?.sentenceAt(e2.clientX, e2.clientY) ?? -1;
-        if (i3 >= 0) startFrom(i3);
+        if (i3 >= 0 && Number.isFinite(i3)) startFrom(i3);
       });
     } catch (e2) {
       if (my2 !== wordDrawing) return;
-      console.warn("[murmur] could not draw the pages of this Word file:", e2);
+      console.warn("[murmur] could not draw the pages of this file:", e2);
       wordFile = null;
       $3("pagesBtn").hidden = true;
       setPagesMode(false);
       return;
     }
   }
-  wordPages.fit(mainEl.clientWidth - 24);
-  wordPages.place(sentences);
+  fitWordPages();
+  wordPages.place(sentences, (s3) => blockPlace.get(s3.block)?.page || 0);
   if (current >= 0) markOnPage(sentences[current]);
 }
 window.addEventListener("resize", () => {
-  if (pagesMode && wordPages) wordPages.fit(mainEl.clientWidth - 24);
+  if (pagesMode && wordPages) fitWordPages();
 });
 var asPlace = (range) => ({
   getBoundingClientRect: () => range.getBoundingClientRect(),
@@ -167696,7 +167744,7 @@ function markWordOnPage(s3) {
 }
 function buildPages() {
   if (wordFile) return void buildWordPages();
-  wordPages = null;
+  dropWordPages();
   const box = $3("pages");
   box.textContent = "";
   pageEls.length = 0;
@@ -168094,7 +168142,7 @@ async function render(blocks, title) {
     if (b3.kind === "page") {
       const d3 = document.createElement("div");
       d3.className = "page";
-      d3.textContent = `Page ${b3.page}`;
+      d3.textContent = `${b3.label || "Page"} ${b3.page}`;
       docEl.appendChild(d3);
       continue;
     }
@@ -168221,18 +168269,21 @@ async function loadFile(file) {
     } else if (ext === "docx" || type.includes("wordprocessingml")) {
       const r2 = await import_mammoth.default.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
       blocks = htmlToBlocks(r2.value);
+    } else if (isSlides(file)) {
+      setStatus("loading", "Reading the slides\u2026");
+      blocks = await (await slidesCode()).slidesToBlocks(file);
     } else if (ext === "html" || ext === "htm" || type === "text/html") {
       blocks = htmlToBlocks(await file.text());
     } else if (ext === "doc") {
       throw new Error("this is an old kind of Word file. Open it in Word, choose File, Save As, pick \u201CWord Document (.docx)\u201D, then open that one here.");
-    } else if (/^(pptx?|ppsx?|xlsx?|xlsm|odt|ods|odp|pages|key|numbers|rtf|epub|mobi|azw3?|msg|heic|heif|tiff?|zip)$/.test(ext)) {
+    } else if (/^(ppt|ppsx?|pptm|xlsx?|xlsm|odt|ods|odp|pages|key|numbers|rtf|epub|mobi|azw3?|msg|heic|heif|tiff?|zip)$/.test(ext)) {
       throw new Error(/^(heic|heif|tiff?)$/.test(ext) ? "Chrome cannot show this kind of picture. Take a screenshot of it and open that instead." : `Murmur can't open .${ext} files yet. Save it as a PDF in the program it came from, then open the PDF here.`);
     } else {
       blocks = textToBlocks(await file.text());
     }
     if (my2 !== loadSeq) return;
     const isWord = ext === "docx" || type.includes("wordprocessingml");
-    wordFile = isWord ? file : null;
+    wordFile = isWord || isSlides(file) ? file : null;
     if (isWord) for (const b3 of blocks) b3.whole = true;
     const keep = blocks.map((b3) => ({ ...b3 }));
     currentFileKey = fileKeyOf(file);
