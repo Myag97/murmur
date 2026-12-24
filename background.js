@@ -92,6 +92,28 @@ function loadSession() {
 function saveSession() {
   return chrome.storage.session.set({ session });
 }
+var openTabs = /* @__PURE__ */ new Set();
+var openTabsP = null;
+function loadOpenTabs() {
+  openTabsP ||= chrome.storage.session.get("openTabs").then(
+    (s) => {
+      openTabs = /* @__PURE__ */ new Set([...s.openTabs || [], ...openTabs]);
+    },
+    () => {
+    }
+  );
+  return openTabsP;
+}
+function saveOpenTabs() {
+  return chrome.storage.session.set({ openTabs: [...openTabs] }).catch(() => {
+  });
+}
+async function murmurOpenOn(tabId) {
+  await loadOpenTabs();
+  if (tabId == null || openTabs.has(tabId)) return;
+  openTabs.add(tabId);
+  await saveOpenTabs();
+}
 async function getSettings() {
   const s = await chrome.storage.sync.get(DEFAULTS);
   const { onlineUsage } = await chrome.storage.local.get("onlineUsage");
@@ -440,6 +462,31 @@ async function handle(msg, sender) {
       return toOffscreen({ type: "phrase", text: msg.text });
     case "content:toggle":
       return togglePlay(sender.tab);
+    // A page has just been opened: does it get the small Read button?
+    case "content:hello": {
+      await loadOpenTabs();
+      if (!sender.tab || !openTabs.size) return { follow: false };
+      const win = await chrome.windows.get(sender.tab.windowId).catch(() => null);
+      if (win?.type !== "normal") return { follow: false };
+      await murmurOpenOn(sender.tab.id);
+      return { follow: true };
+    }
+    case "content:bar":
+      await murmurOpenOn(sender.tab?.id);
+      if (sender.frameId) chrome.tabs.sendMessage(sender.tab.id, { type: "waiting-off" }, { frameId: 0 }).catch(() => {
+      });
+      return { ok: true };
+    case "content:read-here":
+      return readTab(sender.tab, "page");
+    case "content:close": {
+      await loadOpenTabs();
+      const others = [...openTabs].filter((id) => id !== sender.tab?.id && !(id === session.tabId && ["playing", "paused", "buffering", "loading"].includes(session.state)));
+      openTabs.clear();
+      await saveOpenTabs();
+      for (const id of others) chrome.tabs.sendMessage(id, { type: "put-away" }).catch(() => {
+      });
+      return handle({ type: "content:stop" }, sender);
+    }
     case "content:next":
     case "content:prev":
     case "content:seek":
@@ -542,6 +589,7 @@ async function handle(msg, sender) {
       const tabId = sender.tab?.id;
       if (tabId == null) return { ok: false };
       if (msg.cmd === "read") {
+        await murmurOpenOn(tabId);
         if (session.tabId != null && session.tabId !== tabId) toTabQuiet(session.tabId, { type: "state", state: "idle", detail: "" }, session.frameId || 0);
         session = { tabId, frameId: 0, count: msg.sentences.length, index: msg.startIndex, state: "loading", detail: "Starting\u2026" };
         readSending = true;
@@ -627,7 +675,10 @@ chrome.commands.onCommand.addListener(async (command) => {
   try {
     if (command === "toggle-play") {
       const res = await togglePlay(tab);
-      if (res?.error) diag("play/pause key failed: " + res.error);
+      if (res?.error) {
+        diag("play/pause key: nothing to read here, so the library opens");
+        await openReader({ library: "1" });
+      }
     } else if (session.tabId != null && session.state !== "idle") {
       await toOffscreen({ type: "seek", delta: command === "next-sentence" ? 1 : -1 });
     }
@@ -686,5 +737,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   await loadSession();
   if (session.tabId === tabId) stopAll();
+  await loadOpenTabs();
+  if (openTabs.delete(tabId)) await saveOpenTabs();
 });
 globalThis.murmurPickFrame = pickFrame;

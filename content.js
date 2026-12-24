@@ -452,7 +452,7 @@
       }
     };
     document.dispatchEvent(new CustomEvent("murmur-takeover"));
-    for (const id of ["murmur-player", "murmur-caption", "murmur-select"]) {
+    for (const id of ["murmur-player", "murmur-caption", "murmur-select", "murmur-waiting"]) {
       for (const old of document.querySelectorAll("#" + id)) old.remove();
     }
     for (const old of document.querySelectorAll(".murmur-read")) old.remove();
@@ -463,13 +463,13 @@
       () => {
         retired = true;
         console.log("[murmur] a newer Murmur arrived on this page; this copy steps aside");
-        for (const tidy2 of [stopWordClock, clearHighlight, removeCaption, hidePill, hideBar]) {
+        for (const tidy2 of [stopWordClock, clearHighlight, removeCaption, hidePill, hideBar, hideWaiting]) {
           try {
             tidy2();
           } catch {
           }
         }
-        for (const id of ["murmur-player", "murmur-caption", "murmur-select"]) document.getElementById(id)?.remove();
+        for (const id of ["murmur-player", "murmur-caption", "murmur-select", "murmur-waiting"]) document.getElementById(id)?.remove();
         for (const old of document.querySelectorAll(".murmur-read")) old.remove();
       },
       { once: true }
@@ -1471,6 +1471,7 @@
     function showBar() {
       applyHighlightTheme();
       if (retired) return;
+      hideWaiting();
       if (S.bar) {
         if (!S.bar.host.isConnected) (document.body || document.documentElement).appendChild(S.bar.host);
         return;
@@ -1507,7 +1508,7 @@
         scrollToCurrent();
       };
       $(".x").onclick = () => {
-        toBg({ type: "content:stop" });
+        toBg({ type: "content:close" });
         hideBar();
       };
       $(".cc").onclick = () => {
@@ -1540,8 +1541,51 @@
       });
       (document.body || document.documentElement).appendChild(host);
       S.bar = { host, root, $, speed };
+      toBg({ type: "content:bar" });
       makeDraggable($(".bar"));
       updateBar();
+    }
+    const WAIT_CSS = `
+    .bar { padding: 4px 4px 4px 8px; }
+    button.read { width: auto; height: 32px; padding: 0 14px; border-radius: 999px; background: #6d5dfc; color: #fff; font: 600 13px/32px system-ui, -apple-system, "Segoe UI", sans-serif; display: block; }
+    button.read:hover { background: #8577ff; }
+    @media print { .bar { display: none; } }
+  `;
+    function showWaiting() {
+      if (retired || S.bar || S.starting || S.waiting?.isConnected) return;
+      const host = document.createElement("div");
+      host.id = "murmur-waiting";
+      const root = host.attachShadow({ mode: "open" });
+      root.innerHTML = `
+      <style>${BAR_CSS}${WAIT_CSS}</style>
+      <div class="bar" role="region" aria-label="Murmur" title="Drag to move">
+        <span class="grip">&#8942;&#8942;</span>
+        <button class="read" title="Read this page out loud (Alt+R). Starts at the words you last clicked.">&#9654;&ensp;Read</button>
+        <button class="x" title="Put Murmur away on every tab">&#10005;</button>
+      </div>`;
+      const read = root.querySelector(".read");
+      root.addEventListener("mousedown", (e) => e.target.closest("button") && e.preventDefault());
+      read.onclick = () => {
+        const label = read.innerHTML;
+        read.textContent = "Opening\u2026";
+        toBg({ type: "content:read-here" }, () => read.innerHTML = label);
+      };
+      root.querySelector(".x").onclick = () => {
+        toBg({ type: "content:close" });
+        hideWaiting();
+      };
+      (document.body || document.documentElement).appendChild(host);
+      S.waiting = host;
+      makeDraggable(root.querySelector(".bar"));
+    }
+    function hideWaiting() {
+      S.waiting?.remove();
+      S.waiting = null;
+    }
+    function hello() {
+      if (window.top !== window || retired) return;
+      if (document.visibilityState !== "visible") return document.addEventListener("visibilitychange", hello, { once: true });
+      toBg({ type: "content:hello" }, (res) => res?.follow ? showWaiting() : hideWaiting());
     }
     function placeBar(bar, x, y) {
       const w = bar.offsetWidth || 320;
@@ -1582,7 +1626,7 @@
       bar.addEventListener("pointercancel", end);
     }
     window.addEventListener("resize", () => {
-      const bar = S.bar?.$(".bar");
+      const bar = (S.bar?.root || S.waiting?.shadowRoot)?.querySelector(".bar");
       if (bar?.style.left) placeBar(bar, parseFloat(bar.style.left), parseFloat(bar.style.top));
     });
     function hideBar() {
@@ -1773,6 +1817,13 @@
           continueIfPageGrew();
           watchForGrowth();
           break;
+        case "waiting-off":
+          hideWaiting();
+          break;
+        case "put-away":
+          hideWaiting();
+          if (S.bar && !S.starting && (S.state === "idle" || S.state === "error")) hideBar();
+          break;
         case "settings":
           Object.assign(S.settings, msg.settings);
           if (S.bar) {
@@ -1784,5 +1835,7 @@
     window.addEventListener("pagehide", () => {
       if (S.state !== "idle") toBg({ type: "content:stop" });
     });
+    window.addEventListener("pageshow", (e) => e.persisted && hello());
+    hello();
   })();
 })();
