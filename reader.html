@@ -108,7 +108,7 @@
       #caption .capx:hover { opacity: 1; background: rgba(255,255,255,.14); }
       #caption .w.cur { color: #ffd56b; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
       #pagesBtn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-      #pages { margin: 0 auto; }
+      #pages { margin: 0 auto; isolation: isolate; }
       .pg { position: relative; margin: 0 auto 12px; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.18); cursor: pointer; overflow: hidden; }
       .pg .in { position: absolute; top: 0; height: 100%; }
       .pg canvas { display: block; width: 100%; height: 100%; }
@@ -129,10 +129,10 @@
       <div class="brand"><span class="dot"></span>Murmur Reader</div>
       <button id="libraryBtn" title="Your documents">Library</button>
       <button id="openBtn" class="primary">Open file</button>
-      <input id="file" type="file" accept=".pdf,.docx,.txt,.md,.markdown,.html,.htm,application/pdf" hidden />
+      <input id="file" type="file" accept=".pdf,.docx,.txt,.md,.markdown,.html,.htm,application/pdf,image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden />
       <button id="pasteBtn">Paste text</button>
       <button id="saveBtn" disabled>Save as audio</button>
-      <button id="pagesBtn" hidden title="Show the real pages of this PDF, pictures included">Pages</button>
+      <button id="pagesBtn" hidden title="Show the real pages of this document, tables and pictures included">Page view</button>
       <button id="optsBtn" aria-expanded="false" title="What to read and what to skip">Reading options ▾</button>
       <span id="docTitle"></span>
     </header>
@@ -151,7 +151,7 @@
       <div class="wrap">
         <section id="start">
           <h2>Read anything</h2>
-          <p>Drop a PDF, Word file (.docx), or text file here, or paste text below.</p>
+          <p>Drop a PDF, Word file, picture or screenshot here, or paste below (text, or a screenshot you copied).</p>
           <textarea id="pasteBox" placeholder="Paste text here, then press Read"></textarea>
           <div style="margin-top: 10px; display: flex; gap: 8px; justify-content: center">
             <button id="readPaste" class="primary">Read this</button>
