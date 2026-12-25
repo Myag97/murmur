@@ -38,8 +38,36 @@
       .wrap { margin: 0 auto; }
       #start { max-width: 760px; margin: 0 auto; }
       body.pages main { padding: 8px 8px 120px; }
-      #start { background: var(--card); border: 2px dashed var(--line); border-radius: 14px; padding: 28px; text-align: center; }
-      #start.drag { border-color: var(--accent); }
+      #start .drop { background: var(--card); border: 2px dashed var(--line); border-radius: 14px; padding: 28px; text-align: center; }
+      #start.drag .drop { border-color: var(--accent); }
+      /* The shelf: every row of books is one fixed height, so the wood can be drawn once behind and repeat. */
+      #shelfBox { margin: 0 0 26px; }
+      #shelfBox h2 { margin: 0 0 4px; }
+      #shelf { --stand: 176px; --row: 288px; position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); grid-auto-rows: var(--row);
+        background: linear-gradient(#b9793a 0 9px, #8f5a28 9px 13px, transparent 13px) 0 var(--stand) / 100% var(--row) repeat-y; }
+      #shelf.none { --stand: 100px; --row: 113px; }
+      #shelf .plant { grid-column: -2 / -1; grid-row: 1; pointer-events: none; }
+      #shelf .plant .stand { justify-content: flex-end; }
+      #shelf .cell { min-width: 0; padding: 0 12px; }
+      #shelf .stand { height: var(--stand); display: flex; align-items: flex-end; }
+      #shelf .book { position: relative; width: 108px; max-width: 100%; padding: 14px 5px 10px 17px; border: 0; border-radius: 3px 7px 7px 3px; overflow: hidden;
+        font: 600 13px/1.35 system-ui, sans-serif; text-align: left; display: flex; align-items: flex-start; transition: transform .15s; }
+      #shelf .book:hover, #shelf .book:focus-visible { transform: translateY(-6px); }
+      #shelf .book::after { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: currentColor; opacity: .3; }
+      #shelf .bt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; overflow-wrap: break-word; min-width: 0; }
+      #shelf .book:has(.ribbon) .bt { padding-right: 14px; }
+      #shelf .pic { padding: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); background: #fff !important; }
+      #shelf .pic .bt { display: none; }
+      #shelf .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+      #shelf .ribbon { position: absolute; z-index: 1; top: 0; right: 9px; width: 11px; background: #d85a30; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 6px), 0 100%); }
+      #shelf .cap { padding-top: 19px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+      #shelf .cap div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #shelf .ct { color: var(--fg); font-weight: 600; }
+      #shelf .off, #library .put { all: unset; cursor: pointer; font-size: 12.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; white-space: nowrap; }
+      #shelf .off:hover, #library .put:hover { color: var(--fg); }
+      #shelf .off:focus-visible, #library .put:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      #shelfEmpty { color: var(--muted); font-size: 13.5px; margin: 8px 0 0 !important; }
+      @media (prefers-reduced-motion: reduce) { #shelf .book { transition: none; } }
       #start h2 { margin: 0 0 6px; font-size: 20px; }
       #start p { color: var(--muted); margin: 0 0 16px; }
       textarea { width: 100%; min-height: 160px; font: inherit; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); resize: vertical; }
@@ -120,6 +148,14 @@
       #library .item:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
       #library .item .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #library .item .m { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+      @media (max-width: 560px) {
+        #start .drop { padding: 20px 16px; }
+        #shelf { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+        #shelf .cell { padding: 0 6px; }
+        #library .item { flex-wrap: wrap; row-gap: 0; }
+        #library .item .t { flex: 1 0 100%; }
+        #library .item .m { flex: 1; }
+      }
       #library .item .rm { all: unset; cursor: pointer; color: var(--muted); padding: 2px 6px; border-radius: 6px; }
       #library .item .rm:hover { color: #c0392b; }
     </style>
@@ -150,6 +186,12 @@
     <main>
       <div class="wrap">
         <section id="start">
+          <div id="shelfBox" hidden>
+            <h2>My books</h2>
+            <div id="shelf"></div>
+            <p id="shelfEmpty" hidden>Long things you open stand here by themselves until you finish them. For anything else, press “Put on shelf” in the list below.</p>
+          </div>
+          <div class="drop">
           <h2>Read anything</h2>
           <p>Drop a PDF, Word file, PowerPoint, picture or screenshot here, or paste below (text, or a screenshot you copied).</p>
           <textarea id="pasteBox" placeholder="Paste text here, then press Read"></textarea>
@@ -158,8 +200,9 @@
             <button id="openBtn2">Open a file</button>
           </div>
           <p class="hint" style="margin-top: 14px">While reading: click any sentence to jump there. <kbd>Space</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> previous/next sentence</p>
+          </div>
           <div id="library" hidden>
-            <h3>Continue reading</h3>
+            <h3 id="listTitle">Continue reading</h3>
             <div id="libraryList"></div>
             <div id="driveRow" hidden style="margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
               <button id="driveBtn" title="Keep your books and your place in them the same on your computer and your phone">Sync with Google Drive</button>

@@ -131776,8 +131776,8 @@ async function sentenceToPhonemes(sentence, espeakVoice, phonemizeIpa) {
     const t2 = p3.trim();
     if (!t2) continue;
     const ipa = await phonemizeIpa(t2, espeakVoice);
-    const clean = cleanPiperIpa(typeof ipa === "string" ? ipa : ipa?.ipa);
-    if (clean) out += clean + " ";
+    const clean2 = cleanPiperIpa(typeof ipa === "string" ? ipa : ipa?.ipa);
+    if (clean2) out += clean2 + " ";
   }
   return out.trim().normalize("NFD");
 }
@@ -133218,6 +133218,49 @@ function formatLeft(seconds) {
   const h4 = Math.floor(m3 / 60);
   const mm2 = m3 % 60;
   return mm2 ? `${h4} h ${mm2} min left` : `${h4} h left`;
+}
+
+// src/shelf.js
+var LONG = 2 * 60 * 60;
+var CPS = 14;
+var SECS_PER_SENTENCE = 6.5;
+function secondsOf(texts) {
+  let n2 = 0;
+  for (const t2 of texts) n2 += t2.length + 2 * (t2.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length;
+  return Math.round(n2 / CPS);
+}
+var lengthOf = (d3, e2 = {}) => d3.secs || e2.secs || Math.round((d3.count || 0) * SECS_PER_SENTENCE);
+function isFinished(e2 = {}, place = null) {
+  const at = place?.at || 0;
+  if (e2.done && e2.done >= at) return !(e2.on && e2.onAt > e2.done);
+  return (place?.f || 0) >= 0.98 && !(e2.on && e2.onAt > at);
+}
+function onShelf(d3, e2 = {}, place = null) {
+  if (isFinished(e2, place)) return false;
+  if (typeof e2.on === "boolean") return e2.on;
+  return lengthOf(d3, e2) >= LONG;
+}
+var clean = (e2 = {}) => ({
+  ...typeof e2.on === "boolean" ? { on: e2.on, onAt: e2.onAt || 0 } : {},
+  ...e2.done ? { done: e2.done } : {},
+  ...e2.secs ? { secs: e2.secs } : {}
+});
+function mergeShelves(a2 = {}, b3 = {}) {
+  const out = {};
+  for (const k4 of /* @__PURE__ */ new Set([...Object.keys(a2 || {}), ...Object.keys(b3 || {})])) {
+    const x2 = a2?.[k4] || {};
+    const y3 = b3?.[k4] || {};
+    const choice = (y3.onAt || 0) > (x2.onAt || 0) ? y3 : x2;
+    out[k4] = clean({ on: choice.on, onAt: choice.onAt, done: Math.max(x2.done || 0, y3.done || 0), secs: x2.secs || y3.secs });
+  }
+  return out;
+}
+var COVERS = [["#cecbf6", "#26215c"], ["#9fe1cb", "#04342c"], ["#f4c0d1", "#4b1528"], ["#fac775", "#412402"], ["#b5d4f4", "#042c53"], ["#f5c4b3", "#4a1b0c"]];
+function coverFor(key = "") {
+  let h4 = 0;
+  for (const c3 of String(key)) h4 = h4 * 31 + c3.charCodeAt(0) >>> 0;
+  const [paper, ink] = COVERS[h4 % COVERS.length];
+  return { paper, ink, height: 132 + h4 % 5 * 7 };
 }
 
 // node_modules/pdfjs-dist/build/pdf.mjs
@@ -166306,6 +166349,7 @@ var API = "https://www.googleapis.com/drive/v3";
 var UPLOAD = "https://www.googleapis.com/upload/drive/v3";
 var FOLDER = "Murmur library";
 var PLACES = "murmur-places.json";
+var SHELF = "#shelf";
 var TOKEN_KEY = "murmur:drive:token";
 var WANT_KEY = "murmur:drive:want";
 var isExt = typeof chrome !== "undefined" && !!chrome.runtime?.getURL;
@@ -166440,7 +166484,7 @@ async function upload(tok, folder, name, type, blob, existingId = null) {
   return (await done.json()).id;
 }
 var sameFile = (a2, name, size) => a2.name === name && Number(a2.size || 0) === Number(size || 0);
-async function sync({ local, removed = [], ask = false, onStatus = () => {
+async function sync({ local, removed = [], shelf = {}, ask = false, onStatus = () => {
 } }) {
   const tok = await token(ask);
   if (!tok) return null;
@@ -166483,19 +166527,23 @@ async function sync({ local, removed = [], ask = false, onStatus = () => {
   let changed = false;
   for (const d3 of local) {
     if (!d3.place || !d3.fileKey) continue;
-    const there = places[d3.fileKey];
-    if (!there || d3.place.at > there.at) {
+    const there2 = places[d3.fileKey];
+    if (!there2 || d3.place.at > there2.at) {
       places[d3.fileKey] = d3.place;
       changed = true;
     }
   }
+  const there = mergeShelves(places[SHELF], {});
+  const both = mergeShelves(there, shelf);
+  if (JSON.stringify(both) !== JSON.stringify(there)) changed = true;
+  delete places[SHELF];
   if (changed || !placesFile) {
-    const body = new Blob([JSON.stringify(places)], { type: "application/json" });
+    const body = new Blob([JSON.stringify({ ...places, [SHELF]: both })], { type: "application/json" });
     await upload(tok, dir, PLACES, "application/json", body, placesFile?.id || null);
   }
   const remoteOnly = files.filter((f3) => f3.name !== PLACES && !local.some((d3) => sameFile(f3, d3.name, d3.size))).map((f3) => ({ id: f3.id, name: f3.name, type: f3.mimeType || "", size: Number(f3.size || 0), modified: Date.parse(f3.modifiedTime) || Date.now() }));
   onStatus("");
-  return { remoteOnly, places, uploaded, total: files.filter((f3) => f3.name !== PLACES).length };
+  return { remoteOnly, places, shelf: both, uploaded, total: files.filter((f3) => f3.name !== PLACES).length };
 }
 async function download(id3, ask = true) {
   const tok = await token(ask);
@@ -166701,6 +166749,7 @@ function onVoiceEvent(ev2) {
   else if (ev2.type === "ended") {
     setStatus("idle", "Finished");
     savePosition(0);
+    noteShelf(keptKey, { done: Date.now() });
     clearCurrent();
   }
 }
@@ -167043,15 +167092,17 @@ async function dbDelete(key) {
 var fileKeyOf = (file) => hash(`${file.name}|${file.size}`);
 var BLOCKS_VERSION = 5;
 var carryPlace = null;
+var keptKey = null;
 async function rememberDoc(file, blocks = null) {
   if (!docKey || !file || file.size > 80 * 1024 * 1024) return;
   try {
     const fileKey = fileKeyOf(file);
+    keptKey = fileKey;
     const old = await dbGet(docKey);
     if (old && old.fileKey === fileKey && old.size && (!blocks || old.v === BLOCKS_VERSION)) {
-      await dbPut({ ...old, title: docTitle, count: sentences.length, lastOpened: Date.now() });
+      await dbPut({ ...old, title: docTitle, count: sentences.length, secs: secondsOf(sentences.map((s3) => s3.text)), lastOpened: Date.now() });
     } else {
-      const rec = { key: docKey, fileKey, title: docTitle, name: file.name, type: file.type, blob: file, count: sentences.length, lastOpened: Date.now() };
+      const rec = { key: docKey, fileKey, title: docTitle, name: file.name, type: file.type, blob: file, count: sentences.length, secs: secondsOf(sentences.map((s3) => s3.text)), lastOpened: Date.now() };
       if (blocks) {
         rec.blocks = blocks;
         rec.pdfSizes = pdfSizes;
@@ -167075,6 +167126,159 @@ async function cachedBlocksFor(file) {
     return null;
   }
 }
+function shelfNotes() {
+  try {
+    return JSON.parse(localStorage.getItem("murmur:shelf") || "{}") || {};
+  } catch {
+    return {};
+  }
+}
+function noteShelf(fileKey, patch) {
+  if (!fileKey) return;
+  try {
+    const all = shelfNotes();
+    all[fileKey] = { ...all[fileKey], ...patch };
+    localStorage.setItem("murmur:shelf", JSON.stringify(all));
+  } catch {
+  }
+}
+function placeOf(d3) {
+  if (d3.count) {
+    const pos = parseInt(localStorage.getItem("murmur:pos:" + d3.key) || "0", 10) || 0;
+    const mine = { f: pos / d3.count, at: parseInt(localStorage.getItem("murmur:posAt:" + d3.key) || "0", 10) || 0 };
+    try {
+      const p3 = JSON.parse(localStorage.getItem("murmur:place:" + d3.fileKey) || "null");
+      if (p3 && p3.at > mine.at) return { f: p3.f, at: p3.at };
+    } catch {
+    }
+    return mine;
+  }
+  try {
+    return JSON.parse(localStorage.getItem("murmur:drive:places") || "{}")[d3.fileKey] || null;
+  } catch {
+    return null;
+  }
+}
+async function moveBook(d3, on2) {
+  noteShelf(d3.fileKey, { on: on2, onAt: Date.now() });
+  await renderLibrary(true);
+  if (signedIn()) syncLibrary(false);
+}
+async function openKept(d3) {
+  if (d3.remoteId) {
+    try {
+      driveNote(`Getting \u201C${d3.name}\u201D from your Drive\u2026`);
+      const blob = await download(d3.remoteId);
+      driveNote("");
+      await loadFile(new File([blob], d3.name, { type: d3.type }));
+      await dbDelete(d3.key);
+    } catch (err) {
+      driveNote("Could not get it: " + (err.message || err));
+    }
+    return;
+  }
+  const heavy = await dbHeavy(d3.key).catch(() => null);
+  if (!heavy?.blob) {
+    setStatus("error", `Could not open ${d3.name}: it is no longer kept on this device. Open the file again.`);
+    return;
+  }
+  loadFile(new File([heavy.blob], d3.name, { type: d3.type }));
+}
+function renderShelf(books, any) {
+  const shelf = $3("shelf");
+  $3("shelfBox").hidden = !any;
+  $3("shelfEmpty").hidden = !!books.length;
+  shelf.classList.toggle("none", !books.length);
+  shelf.textContent = "";
+  const waiting = [];
+  for (const { d: d3, note, place } of books) {
+    const look = coverFor(d3.fileKey || d3.key);
+    const f3 = Math.max(0, Math.min(1, place?.f || 0));
+    const started = f3 > 0;
+    const secs = lengthOf(d3, note);
+    const left = formatLeft(secs * (1 - f3) / (settings.speed || 1));
+    const read2 = started ? `${Math.max(1, Math.round(f3 * 100))}% read` : "Not started";
+    const time = !left ? "" : started ? left : left.replace(/ left$/, "").replace(/^(?=\d)/, "about ");
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.innerHTML = '<div class="stand"><button class="book"><span class="bt"></span></button></div><div class="cap"><div class="ct" hidden></div><div class="cr"></div><div class="cl"></div><button class="off">Take off shelf</button></div>';
+    const book = cell.querySelector(".book");
+    book.title = d3.title;
+    book.setAttribute("aria-label", [d3.title, read2, time].filter(Boolean).join(", "));
+    book.style.cssText = `background:${look.paper};color:${look.ink};height:${look.height}px`;
+    cell.querySelector(".bt").textContent = d3.title;
+    cell.querySelector(".ct").textContent = d3.title;
+    cell.querySelector(".cr").textContent = read2;
+    cell.querySelector(".cl").textContent = d3.remoteId ? "On your Drive" : time;
+    if (started) {
+      const ribbon = document.createElement("i");
+      ribbon.className = "ribbon";
+      ribbon.style.height = `${Math.round(14 + f3 * 80)}%`;
+      book.appendChild(ribbon);
+    }
+    book.onclick = () => openKept(d3);
+    const off = cell.querySelector(".off");
+    off.setAttribute("aria-label", `Take ${d3.title} off the shelf`);
+    off.onclick = () => moveBook(d3, false);
+    shelf.appendChild(cell);
+    if (!d3.remoteId && (d3.type === "application/pdf" || /\.pdf$/i.test(d3.name || ""))) waiting.push({ d: d3, cell, book });
+  }
+  if (getComputedStyle(shelf).gridTemplateColumns.split(" ").length > books.length) {
+    const plant = document.createElement("div");
+    plant.className = "cell plant";
+    plant.setAttribute("aria-hidden", "true");
+    plant.innerHTML = '<div class="stand"><svg viewBox="0 0 64 86" width="64" height="86"><g fill="none" stroke="#4d8b3a" stroke-width="2.5" stroke-linecap="round"><path d="M32 58V24"/><path d="M32 54C27 44 22 40 15 37"/><path d="M32 52C37 40 43 36 50 34"/></g><g fill="#6bab4f"><path d="M32 28C22 22 24 8 32 2c8 6 10 20 0 26z"/><path d="M18 40C6 42 2 32 4 24c9 0 16 7 14 16z"/><path d="M46 37c-2-10 5-17 15-17 1 9-4 18-15 17z"/><path d="M30 52c-9 3-16-2-17-9 8-3 16 1 17 9z"/><path d="M34 50c0-8 7-13 15-11 0 8-7 13-15 11z"/></g><path fill="#c9643c" d="M14 60h36l-4 26H18z"/><path fill="#a94e2b" d="M12 55h40v8H12z"/></svg></div>';
+    shelf.appendChild(plant);
+  }
+  showCovers(waiting);
+}
+var coverRun = 0;
+async function showCovers(list) {
+  const my2 = ++coverRun;
+  for (const { d: d3, cell, book } of list) {
+    if (my2 !== coverRun) return;
+    try {
+      const key = "cover-" + d3.fileKey;
+      let kept = await dbHeavy(key);
+      if (!kept) {
+        const blob = (await dbHeavy(d3.key))?.blob;
+        if (!blob) continue;
+        kept = { key, cover: await firstPage(blob).catch(() => null) };
+        const db = await openDb();
+        await req2p(db.transaction("files", "readwrite").objectStore("files").put(kept));
+      }
+      if (!kept.cover || my2 !== coverRun) continue;
+      const img = new Image();
+      const src = URL.createObjectURL(kept.cover);
+      img.alt = "";
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = rej;
+        img.src = src;
+      }).finally(() => URL.revokeObjectURL(src));
+      book.style.height = `${Math.round(Math.max(112, Math.min(160, 108 * img.naturalHeight / img.naturalWidth)))}px`;
+      book.classList.add("pic");
+      book.prepend(img);
+      cell.querySelector(".ct").hidden = false;
+    } catch (e2) {
+      console.warn("[murmur] no cover:", e2?.message || e2);
+    }
+  }
+}
+async function firstPage(blob) {
+  const pdf = await getDocument({ data: new Uint8Array(await blob.arrayBuffer()), ...PDF_OPTS }).promise;
+  try {
+    const page = await pdf.getPage(1);
+    const canvas = document.createElement("canvas");
+    const viewport = page.getViewport({ scale: 260 / page.getViewport({ scale: 1 }).width });
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    await page.render({ canvas, canvasContext: canvas.getContext("2d"), viewport }).promise;
+    return await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.85));
+  } finally {
+    closePdf(pdf);
+  }
+}
 async function renderLibrary(asked = false) {
   const box = $3("library");
   const list = $3("libraryList");
@@ -167089,40 +167293,37 @@ async function renderLibrary(asked = false) {
   box.hidden = !docs.length && !asked && !driveReady;
   list.textContent = "";
   if (!docs.length && asked) list.textContent = "Nothing here yet. Every file you open is kept here, so you can carry on where you stopped.";
+  const notes = shelfNotes();
+  const books = [];
+  const others = [];
   for (const d3 of docs) {
-    const pos = parseInt(localStorage.getItem("murmur:pos:" + d3.key) || "0", 10);
-    const pct = d3.count ? Math.round(pos / d3.count * 100) : 0;
+    const note = notes[d3.fileKey] || {};
+    const place = placeOf(d3);
+    if (onShelf(d3, note, place)) books.push({ d: d3, note, place });
+    else others.push({ d: d3, place });
+    if (!note.secs && !d3.remoteId && lengthOf(d3) >= LONG) noteShelf(d3.fileKey, { secs: lengthOf(d3) });
+  }
+  books.sort((a2, b3) => (b3.place?.f > 0) - (a2.place?.f > 0));
+  renderShelf(books, docs.length > 0);
+  $3("listTitle").textContent = books.length ? "Everything else" : "Continue reading";
+  $3("listTitle").hidden = !others.length && !!docs.length;
+  for (const { d: d3, place } of others) {
+    const pct = Math.round((place?.f || 0) * 100);
     const item = document.createElement("div");
     item.className = "item";
-    item.innerHTML = `<span class="t"></span><span class="m"></span><button class="rm" title="Remove from this list">&#10005;</button>`;
+    item.innerHTML = `<span class="t"></span><span class="m"></span><button class="put">Put on shelf</button><button class="rm" title="Remove from this list">&#10005;</button>`;
     item.querySelector(".t").textContent = d3.title;
     const onDrive = !!d3.remoteId;
     item.querySelector(".m").textContent = onDrive ? "On your Drive \xB7 tap to get it" : pct > 0 && pct < 100 ? `${pct}% \xB7 ${new Date(d3.lastOpened).toLocaleDateString()}` : new Date(d3.lastOpened).toLocaleDateString();
-    item.onclick = async (e2) => {
-      if (e2.target.closest(".rm")) return;
-      if (onDrive) {
-        try {
-          driveNote(`Getting \u201C${d3.name}\u201D from your Drive\u2026`);
-          const blob = await download(d3.remoteId);
-          driveNote("");
-          await loadFile(new File([blob], d3.name, { type: d3.type }));
-          await dbDelete(d3.key);
-        } catch (err) {
-          driveNote("Could not get it: " + (err.message || err));
-        }
-        return;
-      }
-      const heavy = await dbHeavy(d3.key).catch(() => null);
-      if (!heavy?.blob) {
-        setStatus("error", `Could not open ${d3.name}: it is no longer kept on this device. Open the file again.`);
-        return;
-      }
-      loadFile(new File([heavy.blob], d3.name, { type: d3.type }));
+    item.onclick = (e2) => {
+      if (!e2.target.closest("button")) openKept(d3);
     };
+    item.querySelector(".put").onclick = () => moveBook(d3, true);
     item.querySelector(".rm").onclick = async (e2) => {
       e2.stopPropagation();
       noteRemoved(d3);
       await dbDelete(d3.key);
+      await dbDelete("cover-" + d3.fileKey);
       await renderLibrary(true);
       if (signedIn()) syncLibrary(false);
     };
@@ -167151,10 +167352,8 @@ function noteRemoved(d3) {
   }
 }
 function localPlace(d3) {
-  if (!d3.count) return null;
-  const pos = parseInt(localStorage.getItem("murmur:pos:" + d3.key) || "0", 10);
-  const at = parseInt(localStorage.getItem("murmur:posAt:" + d3.key) || "0", 10);
-  return at ? { f: pos / d3.count, at } : null;
+  const p3 = d3.count ? placeOf(d3) : null;
+  return p3?.at ? p3 : null;
 }
 function applyDrivePlace() {
   if (!currentFileKey || !docKey || !sentences.length) return;
@@ -167175,10 +167374,11 @@ async function syncLibrary(ask = false) {
     try {
       const docs = await dbAll();
       const local = docs.filter((d3) => !d3.remoteId && d3.size).map((d3) => ({ name: d3.name, type: d3.type, size: d3.size, getBlob: async () => (await dbHeavy(d3.key))?.blob || null, fileKey: d3.fileKey, place: localPlace(d3) }));
-      const r2 = await sync({ local, removed: removedList(), ask, onStatus: driveNote });
+      const r2 = await sync({ local, removed: removedList(), shelf: shelfNotes(), ask, onStatus: driveNote });
       if (!r2) return null;
       localStorage.removeItem("murmur:drive:removed");
       localStorage.setItem("murmur:drive:places", JSON.stringify(r2.places));
+      localStorage.setItem("murmur:shelf", JSON.stringify(mergeShelves(shelfNotes(), r2.shelf)));
       for (const d3 of docs) {
         const p3 = r2.places[d3.fileKey];
         const mine = localPlace(d3);
@@ -167216,7 +167416,7 @@ $3("libraryBtn").onclick = async () => {
   $3("pages").hidden = true;
   $3("start").hidden = false;
   await renderLibrary(true);
-  $3("library").scrollIntoView({ block: "start", behavior: "smooth" });
+  document.querySelector("main").scrollTo({ top: 0, behavior: "smooth" });
 };
 function hash(str) {
   let h4 = 2166136261;
@@ -167978,10 +168178,12 @@ function applyOptions() {
     engine.stop();
     carryPlace = null;
     currentFileKey = openFileKey;
+    const kept = keptKey;
     try {
       await render(lastRender.blocks, lastRender.title);
     } finally {
       currentFileKey = null;
+      keptKey = kept;
     }
     if (!sentences.length) return;
     let i3 = Math.min(sentences.length - 1, Math.round(frac * sentences.length));
@@ -168197,6 +168399,7 @@ async function render(blocks, title) {
       });
     }
   }
+  keptKey = currentFileKey;
   docKey = hash(docTitle + "|" + sentences.length + "|" + sentences.slice(0, 20).map((s3) => s3.text).join("|"));
   $3("start").hidden = true;
   docEl.hidden = false;
