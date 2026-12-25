@@ -133255,6 +133255,7 @@ function mergeShelves(a2 = {}, b3 = {}) {
   }
   return out;
 }
+var niceTitle = (t2 = "") => String(t2).replace(/\s*\([^()]*\b(?:z-?lib(?:rary)?|1lib|libgen|annas-archive)\b[^()]*\)/gi, "").trim() || String(t2);
 var COVERS = [["#cecbf6", "#26215c"], ["#9fe1cb", "#04342c"], ["#f4c0d1", "#4b1528"], ["#fac775", "#412402"], ["#b5d4f4", "#042c53"], ["#f5c4b3", "#4a1b0c"]];
 function coverFor(key = "") {
   let h4 = 0;
@@ -167091,25 +167092,30 @@ async function dbDelete(key) {
 }
 var fileKeyOf = (file) => hash(`${file.name}|${file.size}`);
 var BLOCKS_VERSION = 5;
-var carryPlace = null;
 var keptKey = null;
-async function rememberDoc(file, blocks = null) {
+async function rememberDoc(file, blocks = null, carry = null) {
   if (!docKey || !file || file.size > 80 * 1024 * 1024) return;
   try {
     const fileKey = fileKeyOf(file);
     keptKey = fileKey;
-    const old = await dbGet(docKey);
+    if (going()?.fileKey === fileKey) undoRemove();
+    const card = { key: docKey, title: docTitle, count: sentences.length, secs: secondsOf(sentences.map((s3) => s3.text)), lastOpened: Date.now() };
+    const sizes = pdfSizes;
+    const old = await dbGet(card.key);
     if (old && old.fileKey === fileKey && old.size && (!blocks || old.v === BLOCKS_VERSION)) {
-      await dbPut({ ...old, title: docTitle, count: sentences.length, secs: secondsOf(sentences.map((s3) => s3.text)), lastOpened: Date.now() });
+      await dbPut({ ...old, ...card });
     } else {
-      const rec = { key: docKey, fileKey, title: docTitle, name: file.name, type: file.type, blob: file, count: sentences.length, secs: secondsOf(sentences.map((s3) => s3.text)), lastOpened: Date.now() };
+      const rec = { ...card, fileKey, name: file.name, type: file.type, blob: file };
       if (blocks) {
         rec.blocks = blocks;
-        rec.pdfSizes = pdfSizes;
+        rec.pdfSizes = sizes;
         rec.v = BLOCKS_VERSION;
       }
       await dbPut(rec);
     }
+    if (carry && carry.key !== card.key) await dbDelete(carry.key);
+    navigator.storage?.persist?.().catch(() => {
+    });
     for (const d3 of await dbByFile(fileKey)) if (d3.remoteId) await dbDelete(d3.key);
     if (signedIn()) setTimeout(() => syncLibrary(false), 3e3);
   } catch (e2) {
@@ -167184,6 +167190,38 @@ async function openKept(d3) {
   }
   loadFile(new File([heavy.blob], d3.name, { type: d3.type }));
 }
+var UNDO_MS = 2e4;
+var goingTimer = 0;
+function going() {
+  try {
+    return JSON.parse(localStorage.getItem("murmur:removing") || "null");
+  } catch {
+    return null;
+  }
+}
+function undoRemove() {
+  clearTimeout(goingTimer);
+  localStorage.removeItem("murmur:removing");
+}
+async function finishRemove() {
+  clearTimeout(goingTimer);
+  const g3 = going();
+  if (!g3) return;
+  localStorage.removeItem("murmur:removing");
+  noteRemoved(g3);
+  await dbDelete(g3.key);
+  await dbDelete("cover-" + g3.fileKey);
+  if (signedIn()) syncLibrary(false);
+}
+async function removeBook(d3) {
+  await finishRemove();
+  localStorage.setItem("murmur:removing", JSON.stringify({ key: d3.key, fileKey: d3.fileKey, name: d3.name, size: d3.size, at: Date.now() }));
+  goingTimer = setTimeout(async () => {
+    await finishRemove();
+    if (!$3("start").hidden) await renderLibrary(true);
+  }, UNDO_MS);
+  await renderLibrary(true);
+}
 function renderShelf(books, any) {
   const shelf = $3("shelf");
   $3("shelfBox").hidden = !any;
@@ -167203,11 +167241,12 @@ function renderShelf(books, any) {
     cell.className = "cell";
     cell.innerHTML = '<div class="stand"><button class="book"><span class="bt"></span></button></div><div class="cap"><div class="ct" hidden></div><div class="cr"></div><div class="cl"></div><button class="off">Take off shelf</button></div>';
     const book = cell.querySelector(".book");
-    book.title = d3.title;
-    book.setAttribute("aria-label", [d3.title, read2, time].filter(Boolean).join(", "));
+    const title = niceTitle(d3.title);
+    book.title = title;
+    book.setAttribute("aria-label", [title, read2, time].filter(Boolean).join(", "));
     book.style.cssText = `background:${look.paper};color:${look.ink};height:${look.height}px`;
-    cell.querySelector(".bt").textContent = d3.title;
-    cell.querySelector(".ct").textContent = d3.title;
+    cell.querySelector(".bt").textContent = title;
+    cell.querySelector(".ct").textContent = title;
     cell.querySelector(".cr").textContent = read2;
     cell.querySelector(".cl").textContent = d3.remoteId ? "On your Drive" : time;
     if (started) {
@@ -167218,7 +167257,7 @@ function renderShelf(books, any) {
     }
     book.onclick = () => openKept(d3);
     const off = cell.querySelector(".off");
-    off.setAttribute("aria-label", `Take ${d3.title} off the shelf`);
+    off.setAttribute("aria-label", `Take ${title} off the shelf`);
     off.onclick = () => moveBook(d3, false);
     shelf.appendChild(cell);
     if (!d3.remoteId && (d3.type === "application/pdf" || /\.pdf$/i.test(d3.name || ""))) waiting.push({ d: d3, cell, book });
@@ -167294,12 +167333,13 @@ async function renderLibrary(asked = false) {
   list.textContent = "";
   if (!docs.length && asked) list.textContent = "Nothing here yet. Every file you open is kept here, so you can carry on where you stopped.";
   const notes = shelfNotes();
+  const gone = going()?.key;
   const books = [];
   const others = [];
   for (const d3 of docs) {
     const note = notes[d3.fileKey] || {};
     const place = placeOf(d3);
-    if (onShelf(d3, note, place)) books.push({ d: d3, note, place });
+    if (onShelf(d3, note, place) && d3.key !== gone) books.push({ d: d3, note, place });
     else others.push({ d: d3, place });
     if (!note.secs && !d3.remoteId && lengthOf(d3) >= LONG) noteShelf(d3.fileKey, { secs: lengthOf(d3) });
   }
@@ -167311,28 +167351,31 @@ async function renderLibrary(asked = false) {
     const pct = Math.round((place?.f || 0) * 100);
     const item = document.createElement("div");
     item.className = "item";
+    if (d3.key === gone) {
+      item.classList.add("gone");
+      item.innerHTML = '<span class="t"></span><button class="undo">Undo</button>';
+      item.querySelector(".t").textContent = `Removed \u201C${niceTitle(d3.title)}\u201D`;
+      item.querySelector(".undo").onclick = async () => {
+        undoRemove();
+        await renderLibrary(true);
+      };
+      list.appendChild(item);
+      continue;
+    }
     item.innerHTML = `<span class="t"></span><span class="m"></span><button class="put">Put on shelf</button><button class="rm" title="Remove from this list">&#10005;</button>`;
-    item.querySelector(".t").textContent = d3.title;
+    item.querySelector(".t").textContent = niceTitle(d3.title);
     const onDrive = !!d3.remoteId;
     item.querySelector(".m").textContent = onDrive ? "On your Drive \xB7 tap to get it" : pct > 0 && pct < 100 ? `${pct}% \xB7 ${new Date(d3.lastOpened).toLocaleDateString()}` : new Date(d3.lastOpened).toLocaleDateString();
     item.onclick = (e2) => {
       if (!e2.target.closest("button")) openKept(d3);
     };
     item.querySelector(".put").onclick = () => moveBook(d3, true);
-    item.querySelector(".rm").onclick = async (e2) => {
-      e2.stopPropagation();
-      noteRemoved(d3);
-      await dbDelete(d3.key);
-      await dbDelete("cover-" + d3.fileKey);
-      await renderLibrary(true);
-      if (signedIn()) syncLibrary(false);
-    };
+    item.querySelector(".rm").onclick = () => removeBook(d3);
     list.appendChild(item);
   }
   return docs;
 }
 var syncing = null;
-var currentFileKey = null;
 function driveNote(t2) {
   const el3 = $3("driveNote");
   if (el3) el3.textContent = t2 || "";
@@ -167356,9 +167399,9 @@ function localPlace(d3) {
   return p3?.at ? p3 : null;
 }
 function applyDrivePlace() {
-  if (!currentFileKey || !docKey || !sentences.length) return;
+  if (!openFileKey || !docKey || !sentences.length) return;
   try {
-    const p3 = JSON.parse(localStorage.getItem("murmur:drive:places") || "{}")[currentFileKey];
+    const p3 = JSON.parse(localStorage.getItem("murmur:drive:places") || "{}")[openFileKey];
     const at = parseInt(localStorage.getItem("murmur:posAt:" + docKey) || "0", 10);
     if (p3 && p3.at > at) {
       localStorage.setItem("murmur:pos:" + docKey, String(Math.min(sentences.length - 1, Math.round(p3.f * sentences.length))));
@@ -168176,15 +168219,9 @@ function applyOptions() {
     const anchor = (sentences[at]?.text || "").slice(0, 25);
     const frac = at / sentences.length;
     engine.stop();
-    carryPlace = null;
-    currentFileKey = openFileKey;
     const kept = keptKey;
-    try {
-      await render(lastRender.blocks, lastRender.title);
-    } finally {
-      currentFileKey = null;
-      keptKey = kept;
-    }
+    await render(lastRender.blocks, lastRender.title, { fileKey: openFileKey });
+    keptKey = kept;
     if (!sentences.length) return;
     let i3 = Math.min(sentences.length - 1, Math.round(frac * sentences.length));
     if (anchor) {
@@ -168323,9 +168360,9 @@ function wordPieces(s3) {
   }
 }
 var lastRender = null;
-async function render(blocks, title) {
+async function render(blocks, title, { fileKey = null, carry = null } = {}) {
   lastRender = { blocks: blocks.map((b3) => ({ ...b3 })), title };
-  openFileKey = currentFileKey || null;
+  openFileKey = fileKey;
   docTitle = title || "Murmur";
   docLang = "en";
   $3("docTitle").textContent = title || "";
@@ -168399,7 +168436,7 @@ async function render(blocks, title) {
       });
     }
   }
-  keptKey = currentFileKey;
+  keptKey = fileKey;
   docKey = hash(docTitle + "|" + sentences.length + "|" + sentences.slice(0, 20).map((s3) => s3.text).join("|"));
   $3("start").hidden = true;
   docEl.hidden = false;
@@ -168410,21 +168447,18 @@ async function render(blocks, title) {
   $3("saveBtn").disabled = !sentences.length;
   window.scrollTo(0, 0);
   document.querySelector("main").scrollTop = 0;
-  if (carryPlace && carryPlace.key !== docKey && carryPlace.count) {
+  if (carry && carry.key !== docKey && carry.count) {
     try {
-      const old = parseInt(localStorage.getItem("murmur:pos:" + carryPlace.key) || "0", 10);
-      const oldAt = parseInt(localStorage.getItem("murmur:posAt:" + carryPlace.key) || "0", 10);
+      const old = parseInt(localStorage.getItem("murmur:pos:" + carry.key) || "0", 10);
+      const oldAt = parseInt(localStorage.getItem("murmur:posAt:" + carry.key) || "0", 10);
       const mineAt = parseInt(localStorage.getItem("murmur:posAt:" + docKey) || "0", 10);
       if (old > 0 && oldAt >= mineAt) {
-        localStorage.setItem("murmur:pos:" + docKey, String(Math.min(sentences.length - 1, Math.round(old / carryPlace.count * sentences.length))));
-        localStorage.setItem("murmur:posAt:" + docKey, localStorage.getItem("murmur:posAt:" + carryPlace.key) || String(Date.now()));
+        localStorage.setItem("murmur:pos:" + docKey, String(Math.min(sentences.length - 1, Math.round(old / carry.count * sentences.length))));
+        localStorage.setItem("murmur:posAt:" + docKey, localStorage.getItem("murmur:posAt:" + carry.key) || String(Date.now()));
       }
     } catch {
     }
-    dbDelete(carryPlace.key).catch(() => {
-    });
   }
-  carryPlace = null;
   applyDrivePlace();
   restoreBookPlace();
   const resume = savedPosition();
@@ -168451,7 +168485,7 @@ async function loadFile(file) {
     let blocks;
     const saved = await cachedBlocksFor(file);
     const cached = saved && saved.v === BLOCKS_VERSION ? saved : null;
-    carryPlace = saved ? { key: saved.key, count: saved.count } : null;
+    const carry = saved ? { key: saved.key, count: saved.count } : null;
     if (cached) {
       blocks = cached.blocks;
       if (ext === "pdf" || type === "application/pdf") {
@@ -168489,13 +168523,8 @@ async function loadFile(file) {
     wordFile = isWord || isSlides(file) ? file : null;
     if (isWord) for (const b3 of blocks) b3.whole = true;
     const keep = blocks.map((b3) => ({ ...b3 }));
-    currentFileKey = fileKeyOf(file);
-    try {
-      await render(blocks, name.replace(/\.[^.]+$/, ""));
-    } finally {
-      currentFileKey = null;
-    }
-    if (my2 === loadSeq && sentences.length) rememberDoc(file, keep);
+    await render(blocks, name.replace(/\.[^.]+$/, ""), { fileKey: fileKeyOf(file), carry });
+    if (my2 === loadSeq && sentences.length) rememberDoc(file, keep, carry);
   } catch (e2) {
     console.error(e2);
     if (my2 === loadSeq) setStatus("error", `Could not open ${name}: ${e2.message || e2}`);
@@ -168564,6 +168593,7 @@ $3("readPaste").onclick = async () => {
   const t2 = $3("pasteBox").value.trim();
   if (!t2) return $3("pasteBox").focus();
   const title = (t2.split(/\n/)[0] || "Pasted text").trim().slice(0, 60);
+  loadSeq++;
   forgetPdf();
   await render(textToBlocks(t2), title);
   rememberDoc(new File([t2], title + ".txt", { type: "text/plain" }));
@@ -168733,9 +168763,11 @@ async function init() {
   } else if (params.get("text")) {
     await render(textToBlocks(params.get("text")), params.get("title") || "Text");
   } else {
+    if (going() && Date.now() - going().at > UNDO_MS) await finishRemove().catch(() => {
+    });
     const back = backFromGoogle();
     const docs = await renderLibrary(params.has("library") || back);
-    const last = back ? null : docs.find((d3) => !d3.remoteId && d3.size);
+    const last = back ? null : docs.find((d3) => !d3.remoteId && d3.size && d3.key !== going()?.key);
     if (back) syncLibrary(false);
     else if (signedIn()) setTimeout(() => syncLibrary(false), 4e3);
     const lastFile = last && !params.has("library") ? (await dbHeavy(last.key).catch(() => null))?.blob : null;
