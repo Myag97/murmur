@@ -129,8 +129,8 @@
     // web addresses and email addresses
     caption: true,
     // big text of the current sentence in the middle of the screen
-    selectButton: true,
-    // show a play button when text is selected
+    floatButtons: false,
+    // every Murmur button that floats: Read on new tabs, Read beside selected text, and the desktop app's two
     tone: "warm",
     // 'warm' (fuller, softer top) or 'natural'
     depth: 1,
@@ -1711,7 +1711,7 @@
     if (speedCtl) speedCtl.refresh();
     else speedCtl = speedButtons({ minus: $("speedDown"), plus: $("speedUp"), label: $("speedVal"), get: () => Number(settings.speed) || 1, set: (v) => saveSettings({ speed: v }) });
     for (const c of document.querySelectorAll("#skipBox input[data-k]")) c.checked = !!settings[c.dataset.k];
-    $("selectButton").checked = !!settings.selectButton;
+    $("floatButtons").checked = !!settings.floatButtons;
     renderOnline();
   }
   function renderOnline(problem) {
@@ -1846,18 +1846,15 @@
     }
     $("readPage").onclick = () => run({ type: "popup:start", mode: "page" });
     $("openReader").onclick = () => run({ type: "popup:open-reader" });
-    $("showDock").onclick = async () => {
+    $("floatButtons").onchange = async () => {
+      const on = $("floatButtons").checked;
+      settings.floatButtons = on;
+      const r = await send({ type: "popup:float", on });
       const note = $("dockNote");
-      note.hidden = false;
-      note.textContent = "Asking the Murmur app\u2026";
-      try {
-        const r = await fetch("http://127.0.0.1:47816/show", { method: "POST", signal: AbortSignal.timeout(2e3) });
-        if (!r.ok) throw new Error(String(r.status));
-        note.textContent = "There they are (look near where you last left them).";
-      } catch {
-        note.textContent = 'The Murmur app was closed: opening it. If Chrome asks, choose Open (tick "Always allow" to skip this next time). The buttons appear in about 15 seconds.';
-        chrome.tabs.create({ url: "murmur-dictation://show", active: true });
-      }
+      note.hidden = !on;
+      if (!on) return;
+      note.textContent = r?.app ? "On. They appear when you use Murmur." : "The Murmur app was closed: opening it. If Chrome asks, choose Open. Its buttons appear in about 15 seconds.";
+      if (!r?.app) chrome.tabs.create({ url: "murmur-dictation://show", active: true });
     };
     $("savePage").onclick = () => run({ type: "popup:save-page" });
     $("voices").onclick = () => run({ type: "popup:open-welcome", hash: "#voices" });
@@ -1881,7 +1878,6 @@
     };
     $("sample").onended = () => $("listen").innerHTML = "&#9654; Listen";
     for (const c of document.querySelectorAll("#skipBox input[data-k]")) c.onchange = () => saveSettings({ [c.dataset.k]: c.checked });
-    $("selectButton").onchange = () => saveSettings({ selectButton: $("selectButton").checked });
     $("shortcuts").onclick = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
     chrome.runtime.onMessage.addListener((msg) => {
       if (msg?.type === "state-broadcast") renderState(msg.session);

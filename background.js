@@ -22,8 +22,8 @@ var DEFAULTS = {
   // web addresses and email addresses
   caption: true,
   // big text of the current sentence in the middle of the screen
-  selectButton: true,
-  // show a play button when text is selected
+  floatButtons: false,
+  // every Murmur button that floats: Read on new tabs, Read beside selected text, and the desktop app's two
   tone: "warm",
   // 'warm' (fuller, softer top) or 'natural'
   depth: 1,
@@ -465,7 +465,7 @@ async function handle(msg, sender) {
     // A page has just been opened: does it get the small Read button?
     case "content:hello": {
       await loadOpenTabs();
-      if (!sender.tab || !openTabs.size) return { follow: false };
+      if (!sender.tab || !openTabs.size || !(await getSettings()).floatButtons) return { follow: false };
       const win = await chrome.windows.get(sender.tab.windowId).catch(() => null);
       if (win?.type !== "normal") return { follow: false };
       await murmurOpenOn(sender.tab.id);
@@ -557,6 +557,8 @@ async function handle(msg, sender) {
     case "content:open-settings":
       await openSettingsWindow();
       return { ok: true };
+    case "popup:float":
+      return floatButtons(!!msg.on);
     case "popup:open-welcome":
       await chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") + (msg.hash || "") });
       return { ok: true };
@@ -659,6 +661,19 @@ async function onActionClick(tab) {
 chrome.action.onClicked.addListener((tab) => onActionClick(tab));
 globalThis.murmurActionClick = onActionClick;
 globalThis.murmurTogglePlay = togglePlay;
+async function floatButtons(on) {
+  await chrome.storage.sync.set({ floatButtons: on });
+  try {
+    const r = await fetch("http://127.0.0.1:47816/" + (on ? "show" : "hide"), { method: "POST", signal: AbortSignal.timeout(2e3) });
+    return { ok: true, app: r.ok };
+  } catch {
+    return { ok: true, app: false };
+  }
+}
+var tickFloat = (on) => chrome.contextMenus.update("murmur-float", { checked: !!on }, () => void chrome.runtime.lastError);
+chrome.storage.onChanged.addListener((c, area) => {
+  if (area === "sync" && c.floatButtons) tickFloat(c.floatButtons.newValue);
+});
 async function openSettingsWindow() {
   const url = chrome.runtime.getURL("popup.html");
   const existing = (await chrome.tabs.query({ url })).find((t) => t.windowId);
@@ -709,6 +724,7 @@ chrome.runtime.onInstalled.addListener((details) => {
   else refreshOpenTabs();
   warmVoice();
   chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: "murmur-float", title: "Floating buttons", type: "checkbox", checked: false, contexts: ["action"] }, () => getSettings().then((s) => tickFloat(s.floatButtons)));
     chrome.contextMenus.create({ id: "murmur-settings", title: "Voice, speed and settings", contexts: ["action"] });
     chrome.contextMenus.create({ id: "murmur-reader", title: "Open a PDF, Word file or text", contexts: ["action"] });
     chrome.contextMenus.create({ id: "murmur-help", title: "How to use Murmur", contexts: ["action"] });
@@ -727,6 +743,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     await openReader({ src: info.linkUrl });
     return;
   }
+  if (info.menuItemId === "murmur-float") return floatButtons(!!info.checked);
   if (info.menuItemId === "murmur-settings") return openSettingsWindow();
   if (info.menuItemId === "murmur-reader") return openReader();
   if (info.menuItemId === "murmur-help") return chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") + "#how" });

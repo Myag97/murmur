@@ -159,8 +159,8 @@
     // web addresses and email addresses
     caption: true,
     // big text of the current sentence in the middle of the screen
-    selectButton: true,
-    // show a play button when text is selected
+    floatButtons: false,
+    // every Murmur button that floats: Read on new tabs, Read beside selected text, and the desktop app's two
     tone: "warm",
     // 'warm' (fuller, softer top) or 'natural'
     depth: 1,
@@ -507,6 +507,10 @@
       for (const k of Object.keys(changes)) S.settings[k] = changes[k].newValue;
       Object.assign(S.settings, withFixed(S.settings));
       if (S.bar) updateBar();
+      if (changes.floatButtons) {
+        hidePill();
+        hello();
+      }
     });
     document.addEventListener("contextmenu", (e) => {
       if (!isComposer(e.target)) S.lastClickTarget = e.target;
@@ -1404,7 +1408,7 @@
     document.addEventListener(
       "click",
       (e) => {
-        if (!S.bar) return;
+        if (!S.bar || S.bar.host.style.display === "none") return;
         if (S.bar.host.contains(e.target)) return;
         if (S.pill && S.pill.host.contains(e.target)) return;
         if (e.target.closest?.(".murmur-read")) return;
@@ -1649,6 +1653,7 @@
     function updateBar() {
       if (!S.bar) return;
       const { $ } = S.bar;
+      S.bar.host.style.display = S.state === "idle" && !S.settings.floatButtons ? "none" : "";
       const play = $(".play");
       play.innerHTML = S.state === "playing" ? "&#10074;&#10074;" : "&#9654;";
       const status = $(".status");
@@ -1731,7 +1736,7 @@
       if (S.pill) S.pill.host.style.display = "none";
     }
     function maybeShowPill() {
-      if (!S.settings.selectButton) return hidePill();
+      if (!S.settings.floatButtons) return hidePill();
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || !sel.rangeCount) return hidePill();
       const text = sel.toString().trim();

@@ -97098,8 +97098,8 @@ var DEFAULTS = {
   // web addresses and email addresses
   caption: true,
   // big text of the current sentence in the middle of the screen
-  selectButton: true,
-  // show a play button when text is selected
+  floatButtons: false,
+  // every Murmur button that floats: Read on new tabs, Read beside selected text, and the desktop app's two
   tone: "warm",
   // 'warm' (fuller, softer top) or 'natural'
   depth: 1,
