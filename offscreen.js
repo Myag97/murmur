@@ -71590,6 +71590,9 @@ var LANGS = {
   ku: { name: "Kurdish", espeak: "ku", own: true }
 };
 var SUPPORTED = Object.keys(LANGS);
+var OTHER_LETTERS = /* @__PURE__ */ new Set(["ar", "fa", "ur", "he", "el", "hi", "ko", "ja", "zh", "bn", "ne", "mr", "ml", "te", "th", "ka", "hy", "kk", "uk", "bg"]);
+var OWN_LETTER = /[^\p{Script=Latin}\P{L}]/u;
+var cannotRead = (lang, text) => OTHER_LETTERS.has(lang) && new RegExp("\\p{L}", "u").test(text) && !OWN_LETTER.test(text);
 function scriptLanguage(text) {
   if (new RegExp("\\p{Script=Han}", "u").test(text)) return "zh";
   if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) return "ja";
@@ -71804,6 +71807,7 @@ function labelled(toks, main, d3) {
     const fM = (t2) => freqOf(E2, t2.lower, main);
     const fX = (t2) => X2 ? freqOf(X2, t2.lower, lang) : 0;
     const foreign = (t2) => !!t2.core && (X2 ? fX(t2) > 0 && fX(t2) >= RATIO * fM(t2) : fM(t2) === 0);
+    const english = (t2) => !!t2.core && (!t2.lower.includes("'") || /'(s|t|d|m|ll|re|ve)$/.test(t2.lower)) && fM(t2) >= 5 && fM(t2) > 3 * fX(t2);
     const a2 = i3 + 1;
     if (!toks[a2].core || toks[a2].opens) continue;
     let b3 = a2;
@@ -71816,11 +71820,65 @@ function labelled(toks, main, d3) {
       b3++;
       if (foreign(next)) proof = true;
     }
-    if (!proof) continue;
+    const count = toks.slice(a2, b3 + 1).filter((t2) => t2.core).length;
+    if (toks.slice(a2, b3 + 1).filter(english).length > count / 3) {
+      let e2 = a2;
+      while (e2 <= b3 && !english(toks[e2])) e2++;
+      b3 = e2 - 1;
+    }
+    while (b3 >= a2 && english(toks[b3])) b3--;
+    proof = toks.slice(a2, b3 + 1).some(foreign);
+    if (!proof || cannotRead(lang, toks.slice(a2, b3 + 1).map((t2) => t2.core).join(" "))) continue;
     out.push({ lang, a: a2, b: b3 });
     i3 = b3;
   }
   return out;
+}
+var ENGLISH_END = /(tions?|sions?|isms?|ists?|ings?|ly|ness(es)?|ments?|ed|ous|able|ible|ities|ity|less|ful|ship|ships|ize[sd]?|ise[sd]?|al|als|ic|ical)$/;
+var nameOf = (t2) => t2.upper ? NAMES.get(t2.lower) : null;
+function namedNear(toks, a2, b3) {
+  for (let i3 = a2 - 1; i3 >= 0; i3--) if (nameOf(toks[i3])) return nameOf(toks[i3]);
+  for (let i3 = b3 + 1; i3 < toks.length; i3++) if (nameOf(toks[i3])) return nameOf(toks[i3]);
+  return null;
+}
+function namedRuns(toks, d3) {
+  const out = [];
+  if (!toks.some(nameOf)) return out;
+  const odd = (t2) => !!t2.core && !t2.upper && t2.letters >= 2 && !freqOf(d3.freq.en, t2.lower, "en") && !ENGLISH_END.test(t2.lower) && !LATIN.has(t2.lower);
+  for (let i3 = 0; i3 < toks.length; i3++) {
+    if (!odd(toks[i3])) continue;
+    let j2 = i3;
+    while (j2 + 1 < toks.length && !toks[j2].end && odd(toks[j2 + 1])) j2++;
+    const lang = j2 > i3 ? namedNear(toks, i3, j2) : null;
+    if (lang && lang !== "en" && lang !== "la" && !d3.freq[lang] && !OTHER_LETTERS.has(lang)) out.push({ lang, a: i3, b: j2 });
+    i3 = j2;
+  }
+  return out;
+}
+async function italicPhrase(phrase, pre = "", post = "", before = "") {
+  let d3;
+  try {
+    d3 = await data();
+  } catch {
+    return void 0;
+  }
+  const toks = tokens(phrase).filter((t2) => t2.core);
+  if (!toks.length || !/^[\p{Script=Latin}\P{L}]*$/u.test(phrase)) return void 0;
+  const around = [...tokens(pre), null, ...tokens(post)].map((t2) => t2 || { core: "", lower: "" });
+  const at = around.findIndex((t2) => t2.core === "" && t2.lower === "" && !("start" in t2));
+  const earlier = tokens(before);
+  const lang = namedNear(around, at, at) || namedNear(earlier, earlier.length, earlier.length);
+  const X2 = lang && d3.freq[lang];
+  const odd = (t2) => {
+    const fM = freqOf(d3.freq.en, t2.lower, "en");
+    return !fM ? !ENGLISH_END.test(t2.lower) : !!X2 && freqOf(X2, t2.lower, lang) >= RATIO * fM;
+  };
+  const strange = toks.filter(odd).length;
+  if (lang && lang !== "en" && strange >= toks.length / 2) {
+    if (OTHER_LETTERS.has(lang) || lang === "la") return null;
+    if (lang === "de" || !toks.every((t2) => t2.upper) || /[^\x00-\x7F]/.test(phrase.replace(/[’“”—–…]/g, ""))) return lang;
+  }
+  return strange === toks.length && toks.length >= 2 && !toks.some((t2) => t2.upper) ? "ask" : void 0;
 }
 async function tagPhrases(texts, bases, docMain = null) {
   let d3;
@@ -71838,7 +71896,8 @@ async function tagPhrases(texts, bases, docMain = null) {
     if (!PHRASE_LANGS.includes(main) || !d3.freq[main]) return null;
     let all = [];
     for (const lang of main === "en" ? PHRASE_LANGS : ["en"]) if (lang !== main && d3.freq[lang]) all = all.concat(runsFor(toks, lang, main, d3));
-    return all.length || labels.length ? { toks, runs: all, labels, main } : null;
+    const named = main === "en" ? namedRuns(toks, d3) : [];
+    return all.length || labels.length || named.length ? { toks, runs: all, labels, named, main } : null;
   });
   const lean = {};
   for (const f3 of found) {
@@ -71868,6 +71927,7 @@ async function tagPhrases(texts, bases, docMain = null) {
       for (let k4 = r2.a; k4 <= r2.b; k4++) if (words[k4]) free = false;
       if (free) for (let k4 = r2.a; k4 <= r2.b; k4++) words[k4] = r2.lang;
     }
+    for (const r2 of f3.named) for (let k4 = r2.a; k4 <= r2.b; k4++) words[k4] = words[k4] || r2.lang;
     const langs = new Set(words.filter((w3, k4) => f3.toks[k4].core).map((w3) => w3 || main));
     if (langs.size === 1 && !langs.has(main)) return [...langs][0];
     return { main, words };
@@ -71969,6 +72029,18 @@ async function tagSentences(items, { pageLang = null, phrases = true } = {}) {
   }
   if (phrases) return { main, langs: await tagPhrases(items.map((it2) => it2.text), langs, main) };
   return { main, langs };
+}
+async function phraseLanguages(items) {
+  return Promise.all(
+    items.map(async ({ text, pre, post, before }) => {
+      const byWords = await italicPhrase(text, pre, post, before);
+      if (byWords !== void 0 && byWords !== "ask") return { lang: byWords, sure: true };
+      const plain = !/[^\x00-\x7F\s]/.test(text.replace(/[’“”—–…]/g, ""));
+      if (byWords !== "ask" && plain && text.split(" ").length < 4) return { lang: null };
+      const lang = await phraseModelLanguage(text);
+      return { lang: lang && !cannotRead(lang, text) ? lang : null };
+    })
+  );
 }
 async function phraseModelLanguage(phrase) {
   const n2 = letterCount(phrase);
@@ -97579,7 +97651,8 @@ function splitByLanguage(text, mainLang = "en", hints = null) {
   const runs = [];
   const chinese = words.some((w3) => pinyinLook(w3) === "sure");
   for (const [k4, w3] of words.entries()) {
-    let lang = hints && hints[k4] || wordLanguage(w3, mainLang, chinese);
+    const hint = hints && hints[k4];
+    let lang = hint && !cannotRead(hint, w3) && hint || wordLanguage(w3, mainLang, chinese);
     if (!lang) lang = runs.length ? runs[runs.length - 1].lang : mainLang;
     const word = lang === "zh-latn" ? pinyinToNumbers(w3) : lang === "ru" && /[A-Za-z]/.test(w3) ? toCyrillic(w3) : w3;
     const last = runs[runs.length - 1];
@@ -99181,9 +99254,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       );
       return true;
     case "phrase":
-      phraseModelLanguage(msg.text || "").then(
-        (lang) => sendResponse({ lang }),
-        () => sendResponse({ lang: null })
+      phraseLanguages(msg.items || []).then(
+        (langs) => sendResponse({ langs }),
+        () => sendResponse({ langs: null })
       );
       return true;
   }

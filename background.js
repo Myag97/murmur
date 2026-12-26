@@ -459,7 +459,7 @@ async function handle(msg, sender) {
     case "content:langs":
       return toOffscreen({ type: "langs", items: msg.items, pageLang: msg.pageLang });
     case "content:phrase":
-      return toOffscreen({ type: "phrase", text: msg.text });
+      return toOffscreen({ type: "phrase", items: msg.items });
     case "content:toggle":
       return togglePlay(sender.tab);
     // A page has just been opened: does it get the small Read button?

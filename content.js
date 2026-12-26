@@ -616,12 +616,26 @@
         const href = el.getAttribute("href") || "";
         if (/#(cite|fn|ref|note|endnote|footnote|bib)/i.test(href) && t.length <= 20) return true;
         if (CITE_CLASS.test(cls) && t.length <= 20) return true;
+        if (t.length <= 60 && isSourcePill(el)) return true;
       }
       if (tag === "CITE" && /^\[?[\d,\s–-]+\]?$/.test(t)) return true;
       if (tag === "SPAN" && CITE_CLASS.test(cls) && t.length <= 20 && /^[\[\(]?[\d,\s–-]+[\]\)]?$/.test(t)) return true;
       if ((tag === "SECTION" || tag === "DIV" || tag === "OL" || tag === "UL" || tag === "ASIDE" || tag === "FOOTER") && (CITE_CLASS.test(cls) || CITE_CLASS.test(el.id || ""))) return true;
       return false;
     }
+    function isSourcePill(a) {
+      if (!/^https?:/i.test(a.getAttribute("href") || "") || a.hostname === location.hostname || !a.closest("p, li, td, blockquote, h1, h2, h3, h4")) return false;
+      const c = getComputedStyle(a);
+      if (c.display === "inline") return false;
+      const high = a.getBoundingClientRect().height;
+      if (!high || high > 32) return false;
+      const round = (e) => {
+        const r = getComputedStyle(e).borderTopLeftRadius;
+        return /%/.test(r) ? parseFloat(r) >= 50 : parseFloat(r) >= high * 0.45;
+      };
+      return round(a) || !!a.firstElementChild && round(a.firstElementChild);
+    }
+    const CHAT_SMALL_PRINT = /^\s*(Claude|ChatGPT|Gemini|Copilot|Perplexity)( is (an )?AI( and)?)? can make mistakes\b[^\n]{0,90}$/;
     function isBlock(el) {
       const tag = el.tagName;
       if (BLOCK_TAGS.has(tag)) return true;
@@ -664,7 +678,7 @@
         if (block) cur = null;
       }
       visit(root);
-      return blocks.filter((b) => b.text.trim());
+      return blocks.filter((b) => b.text.trim() && !(b.text.length < 160 && CHAT_SMALL_PRINT.test(b.text)));
     }
     function visibleTextLength() {
       try {
@@ -1263,6 +1277,8 @@
       });
       const hints = new Array(words.length).fill(null);
       let any = false;
+      const asks = [];
+      const say = (from, to) => words.slice(from, to).map((w) => w.text).join(" ");
       for (let i = 0; i < words.length; ) {
         if (!marks[i]) {
           i++;
@@ -1270,28 +1286,27 @@
         }
         let j = i;
         while (j < words.length && marks[j] && marks[j].el === marks[i].el) j++;
-        let lang = marks[i].lang;
-        if (!lang) {
-          const phrase = words.slice(i, j).map((w) => w.text).join(" ");
-          const foreignLetters = /[^\x00-\x7F\s]/.test(phrase.replace(/[’“”—–…]/g, ""));
-          const fewPlainWords = !foreignLetters && j - i < 4;
-          if (!fewPlainWords) {
-            const r = await new Promise((done) => {
-              const giveUp = setTimeout(() => done(null), 3e3);
-              toBg({ type: "content:phrase", text: phrase }, (x) => {
-                clearTimeout(giveUp);
-                done(x);
-              });
-            });
-            if (r?.lang) lang = r.lang;
-          }
-          if (!lang) lang = phraseLanguage(phrase.replace(/[.,;:!?]+$/, ""));
-        }
-        if (lang) {
-          for (let k = i; k < j; k++) hints[k] = lang;
+        if (marks[i].lang) {
+          hints.fill(marks[i].lang, i, j);
+          any = true;
+        } else asks.push({ i, j, text: say(i, j), pre: say(0, i), post: say(j), before: s.block.text.slice(Math.max(0, s.s - 300), s.s).replace(/\s+/g, " ").trim() });
+        i = j;
+      }
+      if (asks.length) {
+        const r = await new Promise((done) => {
+          const giveUp = setTimeout(() => done(null), 3e3);
+          toBg({ type: "content:phrase", items: asks.map(({ text, pre, post, before }) => ({ text, pre, post, before })) }, (x) => {
+            clearTimeout(giveUp);
+            done(x);
+          });
+        });
+        for (const [n, a] of asks.entries()) {
+          const got = r?.langs?.[n];
+          const lang = got?.lang || (got?.sure ? null : phraseLanguage(a.text.replace(/[.,;:!?]+$/, "")));
+          if (!lang) continue;
+          hints.fill(lang, a.i, a.j);
           any = true;
         }
-        i = j;
       }
       return any ? hints : null;
     }

@@ -67700,6 +67700,9 @@ var LANGS = {
   ku: { name: "Kurdish", espeak: "ku", own: true }
 };
 var SUPPORTED = Object.keys(LANGS);
+var OTHER_LETTERS = /* @__PURE__ */ new Set(["ar", "fa", "ur", "he", "el", "hi", "ko", "ja", "zh", "bn", "ne", "mr", "ml", "te", "th", "ka", "hy", "kk", "uk", "bg"]);
+var OWN_LETTER = /[^\p{Script=Latin}\P{L}]/u;
+var cannotRead = (lang, text) => OTHER_LETTERS.has(lang) && new RegExp("\\p{L}", "u").test(text) && !OWN_LETTER.test(text);
 function scriptLanguage(text) {
   if (new RegExp("\\p{Script=Han}", "u").test(text)) return "zh";
   if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) return "ja";
@@ -93343,7 +93346,8 @@ function splitByLanguage(text, mainLang = "en", hints = null) {
   const runs = [];
   const chinese = words.some((w3) => pinyinLook(w3) === "sure");
   for (const [k4, w3] of words.entries()) {
-    let lang = hints && hints[k4] || wordLanguage(w3, mainLang, chinese);
+    const hint = hints && hints[k4];
+    let lang = hint && !cannotRead(hint, w3) && hint || wordLanguage(w3, mainLang, chinese);
     if (!lang) lang = runs.length ? runs[runs.length - 1].lang : mainLang;
     const word = lang === "zh-latn" ? pinyinToNumbers(w3) : lang === "ru" && /[A-Za-z]/.test(w3) ? toCyrillic(w3) : w3;
     const last = runs[runs.length - 1];
