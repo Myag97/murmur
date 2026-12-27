@@ -166694,6 +166694,86 @@ function makeFollow(onChange) {
   };
 }
 
+// src/keep-playing.js
+function silence(seconds = 20, rate = 8e3) {
+  const n2 = seconds * rate;
+  const b3 = new DataView(new ArrayBuffer(44 + n2));
+  const word = (at, s3) => [...s3].forEach((c3, i3) => b3.setUint8(at + i3, c3.charCodeAt(0)));
+  word(0, "RIFF");
+  b3.setUint32(4, 36 + n2, true);
+  word(8, "WAVEfmt ");
+  b3.setUint32(16, 16, true);
+  b3.setUint16(20, 1, true);
+  b3.setUint16(22, 1, true);
+  b3.setUint32(24, rate, true);
+  b3.setUint32(28, rate, true);
+  b3.setUint16(32, 1, true);
+  b3.setUint16(34, 8, true);
+  word(36, "data");
+  b3.setUint32(40, n2, true);
+  new Uint8Array(b3.buffer, 44).fill(128);
+  return new Blob([b3.buffer], { type: "audio/wav" });
+}
+function keepPlaying(controls) {
+  let audio = null;
+  let want = false;
+  let held = false;
+  const ms3 = navigator.mediaSession;
+  const start = () => {
+    want = true;
+    if (!audio) {
+      audio = new Audio(URL.createObjectURL(silence()));
+      audio.loop = true;
+      audio.addEventListener("pause", () => {
+        if (!want) return;
+        held = true;
+        controls.pause();
+      });
+      audio.addEventListener("play", () => {
+        if (!held) return;
+        held = false;
+        controls.play();
+      });
+    }
+    if (audio.paused) audio.play().catch(() => {
+    });
+  };
+  const halt = () => {
+    want = false;
+    if (audio && !audio.paused) audio.pause();
+  };
+  for (const [name, act] of [["play", controls.play], ["pause", controls.pause], ["nexttrack", controls.next], ["previoustrack", controls.prev], ["stop", controls.stop]]) {
+    try {
+      ms3?.setActionHandler(name, () => {
+        held = false;
+        act();
+      });
+    } catch {
+    }
+  }
+  return {
+    state(status2, title) {
+      if (status2 === "playing" || status2 === "buffering" || status2 === "loading") start();
+      else halt();
+      if (!ms3) return;
+      const on2 = status2 === "playing" || status2 === "buffering" || status2 === "loading";
+      ms3.playbackState = on2 ? "playing" : status2 === "paused" ? "paused" : "none";
+      if ((on2 || status2 === "paused") && title && ms3.metadata?.title !== title) {
+        try {
+          ms3.metadata = new MediaMetadata({ title, artist: "Murmur", artwork: [{ src: "icons/128.png", sizes: "128x128", type: "image/png" }] });
+        } catch {
+        }
+      }
+      if (!on2 && status2 !== "paused" && audio) {
+        audio.removeAttribute("src");
+        audio.load();
+        audio = null;
+        held = false;
+      }
+    }
+  };
+}
+
 // src/reader.js
 Object.assign(globalThis, { MPEGMode: import_MPEGMode.default, Lame: import_Lame.default, BitStream: import_BitStream.default });
 var isExt2 = typeof chrome !== "undefined" && !!chrome.runtime?.getURL;
@@ -166755,8 +166835,8 @@ function saveSettings(patch) {
   if (isExt2 && chrome.storage?.sync) chrome.storage.sync.set(patch);
   else {
     try {
-      const { onlineUsage, ...keep } = settings;
-      localStorage.setItem("murmur:settings", JSON.stringify(keep));
+      const { onlineUsage, ...keep2 } = settings;
+      localStorage.setItem("murmur:settings", JSON.stringify(keep2));
     } catch {
     }
   }
@@ -166782,9 +166862,11 @@ function onVoiceEvent(ev2) {
   else if (ev2.type === "word") setWord(ev2.index, ev2.word);
   else if (ev2.type === "state") {
     setStatus(ev2.state, ev2.detail);
+    keep?.state(ev2.state, docTitle);
   } else if (ev2.type === "online-usage") saveUsage(ev2.usage);
   else if (ev2.type === "ended") {
     setStatus("idle", "Finished");
+    keep?.state("idle");
     savePosition(0);
     noteShelf(keptKey, { done: Date.now() });
     clearCurrent();
@@ -166888,6 +166970,17 @@ function backgroundVoice(onEvent) {
     }
   };
 }
+var keep = isExt2 ? null : keepPlaying({
+  play: () => {
+    if (engine.state.status !== "playing") togglePlay();
+  },
+  pause: () => {
+    if (["playing", "loading", "buffering"].includes(engine.state.status)) engine.pause();
+  },
+  next: () => $3("next").click(),
+  prev: () => $3("prev").click(),
+  stop: () => engine.pause()
+});
 if (!isExt2) watchApp(localEngine);
 var eta = makeEta();
 function timeLeft() {
@@ -168558,9 +168651,9 @@ async function loadFile(file) {
     const isWord = ext === "docx" || type.includes("wordprocessingml");
     wordFile = isWord || isSlides(file) ? file : null;
     if (isWord) for (const b3 of blocks) b3.whole = true;
-    const keep = blocks.map((b3) => ({ ...b3 }));
+    const keep2 = blocks.map((b3) => ({ ...b3 }));
     await render(blocks, name.replace(/\.[^.]+$/, ""), { fileKey: fileKeyOf(file), carry });
-    if (my2 === loadSeq && sentences.length) rememberDoc(file, keep, carry);
+    if (my2 === loadSeq && sentences.length) rememberDoc(file, keep2, carry);
   } catch (e2) {
     console.error(e2);
     if (my2 === loadSeq) setStatus("error", `Could not open ${name}: ${e2.message || e2}`);
