@@ -545,6 +545,13 @@
       for (const a of el.querySelectorAll("a, button, script, style")) links += size(a);
       return links < all * 0.25;
     }
+    function mostlyLinks(el) {
+      const size = (n) => (n.textContent || "").replace(/\s+/g, " ").trim().length;
+      let links = 0;
+      for (const a of el.querySelectorAll('a, button, [role="button"]')) if (!a.parentElement.closest('a, button, [role="button"]')) links += size(a);
+      return links > size(el) * 0.6;
+    }
+    const UNSEEN_CLASS = /(^|\s)(sr-only|visually-hidden|screen-reader-text)(\s|$)/;
     function skipReason(el) {
       const tag = el.tagName;
       if (/^murmur-/.test(el.id || "") || el.classList?.contains("murmur-read")) return "murmur";
@@ -558,8 +565,11 @@
         if (tag === "SUP" && /^\s*\[?\d+\]?\s*$/.test(el.textContent)) return "footnote mark";
         if (S.settings.skipCitations !== false && isCitation(el) && !holdsMainContent(el)) return "citation";
         if (el.getAttribute("aria-hidden") === "true") return "aria-hidden";
-        if (!relaxed) {
-          const role = el.getAttribute("role");
+        const role = el.getAttribute("role");
+        if (relaxed) {
+          if ((tag === "ASIDE" || SKIP_ROLES.has(role)) && mostlyLinks(el)) return "list of links";
+          if (typeof el.className === "string" && UNSEEN_CLASS.test(el.className)) return "unseen words";
+        } else {
           if (role && SKIP_ROLES.has(role) && !holdsMainContent(el)) return "role " + role;
           if (el.id && SKIP_CLASS.test(el.id) && !holdsMainContent(el) && !isRealSidebar(el, el.id)) return "id name";
           const cls = typeof el.className === "string" ? el.className : "";
@@ -692,15 +702,15 @@
       for (const p of el.querySelectorAll("p")) n += p.textContent.length;
       return n;
     }
-    function pickRoot() {
+    function pickRoot(near = null) {
       const body = document.body;
       const bodyScore = paragraphTextLength(body) || 1;
       pageParagraphChars = bodyScore;
-      for (const sel of ["article", "main", '[role="main"]']) {
-        const el = document.querySelector(sel);
-        if (el && paragraphTextLength(el) >= bodyScore * 0.4) return el;
+      const big = [];
+      for (const sel of isClaudeChat() ? ["main"] : ["article", "main", '[role="main"]']) {
+        for (const el of document.querySelectorAll(sel)) if (paragraphTextLength(el) >= bodyScore * 0.4) big.push(el);
       }
-      return body;
+      return near && big.find((el) => el.contains(near)) || big[0] || body;
     }
     function makeRange(block, s, e) {
       const nodes = block.nodes;
@@ -1034,7 +1044,7 @@
       return location.hostname === "docs.google.com" && /^\/document\//.test(location.pathname);
     }
     function selectionPlan(selRange, onlySelection = false) {
-      const root = pickRoot();
+      const root = pickRoot(selRange.startContainer);
       allowBox = composerOf(selRange.startContainer);
       try {
         let all = buildSentences(document.body);
@@ -1091,14 +1101,16 @@
         ({ sentences, startIndex } = selectionPlan(selRange, mode === "selection-only"));
       } else {
         leftOut = [];
-        sentences = buildSentences(pickRoot());
+        const near = mode === "from-click" ? S.lastClickTarget : null;
+        const root = pickRoot(near);
+        sentences = buildSentences(root);
         const skipped = leftOut;
         leftOut = null;
         if (mode === "from-click" && S.lastClickTarget) {
           const target = S.lastClickTarget;
           const find = () => sentences.findIndex((s) => target.contains(s.range.startContainer) || s.el.contains(target));
           let idx = find();
-          if (idx < 0 && (want(target) || !pickRoot().contains(target))) {
+          if (idx < 0 && (want(target) || !root.contains(target))) {
             sentences = buildSentences(document.body);
             idx = find();
           }
@@ -1169,7 +1181,7 @@
         showBar();
         let fresh;
         try {
-          fresh = buildSentences(pickRoot());
+          fresh = buildSentences(pickRoot(last.el.isConnected ? last.el : null));
         } catch {
           return;
         }
@@ -1682,7 +1694,7 @@
         const left = S.current >= 0 ? formatLeft(eta.secondsLeft(remainingChars(), S.settings.speed || 1)) : "";
         text = S.state === "paused" ? `Paused${left ? " \xB7 " + left : ""}` : left || "Reading";
         const done = S.sentences.length ? Math.max(0, S.current) / S.sentences.length : 0;
-        bar.style.background = `linear-gradient(90deg, rgba(109,93,252,.42) ${(done * 100).toFixed(1)}%, #1f1f24 ${(done * 100).toFixed(1)}%)`;
+        bar.style.background = `linear-gradient(90deg, rgba(109,93,252,.42) ${(done * 100).toFixed(1)}%, transparent ${(done * 100).toFixed(1)}%), #1f1f24`;
       } else {
         if (S.state === "buffering") text = "Starting\u2026";
         else if (S.state === "idle") text = S.detail || "Ready";
