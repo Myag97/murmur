@@ -521,6 +521,10 @@
         if (e.button !== 0 || e.composedPath().some((n) => /^murmur-/.test(n?.id || n?.className || ""))) return;
         const hit = document.caretRangeFromPoint?.(e.clientX, e.clientY);
         const node = hit?.startContainer;
+        if (isDraft(e.target)) {
+          S.lastTextClick = { el: e.target, at: Date.now() };
+          return;
+        }
         if (isComposer(node || e.target)) return;
         if (node?.nodeType === Node.TEXT_NODE && node.textContent.trim()) S.lastTextClick = { el: node.parentElement, at: Date.now() };
       },
@@ -661,6 +665,7 @@
         blocks.push(cur);
       };
       function visit(el) {
+        if (isDraft(el)) return void blocks.push(...draftBlocks(el));
         if (skipElement(el)) return;
         const mute = ownTextHidden(el);
         const block = isBlock(el);
@@ -690,6 +695,82 @@
       visit(root);
       return blocks.filter((b) => b.text.trim() && !(b.text.length < 160 && CHAT_SMALL_PRINT.test(b.text)));
     }
+    const mirrors = /* @__PURE__ */ new Map();
+    const COPIED = [
+      "fontFamily",
+      "fontSize",
+      "fontWeight",
+      "fontStyle",
+      "fontStretch",
+      "fontFeatureSettings",
+      "fontVariationSettings",
+      "letterSpacing",
+      "wordSpacing",
+      "lineHeight",
+      "textAlign",
+      "textIndent",
+      "textTransform",
+      "tabSize",
+      "direction",
+      "paddingTop",
+      "paddingRight",
+      "paddingBottom",
+      "paddingLeft",
+      "borderTopWidth",
+      "borderRightWidth",
+      "borderBottomWidth",
+      "borderLeftWidth"
+    ];
+    function placeMirror(box) {
+      const m = mirrors.get(box);
+      if (!m || !box.isConnected) return;
+      if (m.nextSibling || m.parentElement !== box.parentElement) box.parentElement.appendChild(m);
+      const c = getComputedStyle(box);
+      for (const k of COPIED) m.style[k] = c[k];
+      const bars = box.offsetWidth - box.clientWidth - parseFloat(c.borderLeftWidth) - parseFloat(c.borderRightWidth);
+      m.style.width = box.offsetWidth - Math.max(0, bars) + "px";
+      m.style.height = box.offsetHeight + "px";
+      m.style.left = box.offsetLeft + "px";
+      m.style.top = box.offsetTop + "px";
+      const a = box.getBoundingClientRect(), b = m.getBoundingClientRect();
+      if (Math.abs(a.left - b.left) > 0.5) m.style.left = box.offsetLeft + a.left - b.left + "px";
+      if (Math.abs(a.top - b.top) > 0.5) m.style.top = box.offsetTop + a.top - b.top + "px";
+      m.scrollTop = box.scrollTop;
+    }
+    function draftBlocks(box) {
+      const text = box.value;
+      let m = mirrors.get(box);
+      if (!m) {
+        m = document.createElement("div");
+        m.id = "murmur-mirror";
+        m.setAttribute("aria-hidden", "true");
+        m.style.cssText = "position:absolute;margin:0;box-sizing:border-box;border-style:solid;border-color:transparent;background:none;color:transparent;pointer-events:none;user-select:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;z-index:1;";
+        box.addEventListener("scroll", () => m.scrollTop = box.scrollTop, { passive: true });
+        box.addEventListener("input", () => m.style.display = "none");
+        mirrors.set(box, m);
+      }
+      m.style.display = "";
+      if (m.textContent !== text || !m.firstChild) m.textContent = text;
+      placeMirror(box);
+      const node = m.firstChild;
+      const out = [];
+      for (const p of node ? text.matchAll(/[^\n]+/g) : []) {
+        if (!p[0].trim()) continue;
+        const from = p.index;
+        out.push({ el: m, box, text: p[0], nodes: [{ node, start: -from, end: text.length - from }] });
+      }
+      return out;
+    }
+    function showInDraft(s) {
+      const box = s.block.box;
+      if (!box?.isConnected) return;
+      placeMirror(box);
+      const r = s.range.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (!r.height || r.top >= b.top + 4 && r.bottom <= b.bottom - 4) return;
+      box.scrollTop += r.top - b.top - box.clientHeight * 0.3;
+      mirrors.get(box).scrollTop = box.scrollTop;
+    }
+    const draftIndex = (list, box) => list.findIndex((s) => s.block.box === box && s.e - s.block.nodes[0].start > (box.selectionStart || 0));
     function visibleTextLength() {
       try {
         return (document.body.innerText || "").replace(/\s+/g, " ").trim().length;
@@ -1024,6 +1105,7 @@
       const s = S.sentences[i];
       if (!s) return;
       if (S.highlight) S.highlight.add(s.range);
+      if (s.block.box) showInDraft(s);
       const rect = s.range.getBoundingClientRect();
       if (rect.height) {
         const inView = isInView(rect);
@@ -1108,7 +1190,7 @@
         leftOut = null;
         if (mode === "from-click" && S.lastClickTarget) {
           const target = S.lastClickTarget;
-          const find = () => sentences.findIndex((s) => target.contains(s.range.startContainer) || s.el.contains(target));
+          const find = () => isDraft(target) ? draftIndex(sentences, target) : sentences.findIndex((s) => target.contains(s.range.startContainer) || s.el.contains(target));
           let idx = find();
           if (idx < 0 && (want(target) || !root.contains(target))) {
             sentences = buildSentences(document.body);
@@ -1346,7 +1428,7 @@
       hidePill();
       pageParagraphChars = roots.reduce((n, r) => n + (paragraphTextLength(r) || 0), 0) || 1;
       relaxed = false;
-      const hasText = (c) => c.querySelector("p, li, h1, h2, h3, h4, h5, h6, pre, blockquote, td, th") || /^(P|LI|H[1-6]|PRE|BLOCKQUOTE|TABLE|UL|OL)$/.test(c.tagName);
+      const hasText = (c) => [c, ...c.querySelectorAll("textarea")].some(isDraft) || c.querySelector("p, li, h1, h2, h3, h4, h5, h6, pre, blockquote, td, th") || /^(P|LI|H[1-6]|PRE|BLOCKQUOTE|TABLE|UL|OL)$/.test(c.tagName);
       let sentences = [];
       for (const root of roots) {
         const parts = [...root.children].filter(hasText);
@@ -1441,6 +1523,11 @@
         if (e.target.closest?.(".murmur-read")) return;
         const picked = window.getSelection();
         if (picked && !picked.isCollapsed && picked.toString().trim().length > 1) return;
+        if (isDraft(e.target)) {
+          const i2 = S.state === "playing" ? draftIndex(S.sentences, e.target) : -1;
+          if (i2 >= 0) seek(i2);
+          return;
+        }
         if (!e.altKey && e.target.closest?.("a, button, input, textarea, select, [contenteditable], summary, label, video, audio")) return;
         const pos = document.caretPositionFromPoint?.(e.clientX, e.clientY);
         if (!pos || !pos.offsetNode) return;
@@ -1664,6 +1751,8 @@
       if (!S.bar) return;
       S.bar.host.remove();
       S.bar = null;
+      for (const m of mirrors.values()) m.remove();
+      mirrors.clear();
       S.capClosed = false;
       removeCaption();
       clearHighlight();
@@ -1726,7 +1815,7 @@
     function composerOf(node) {
       const el = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
       const box = el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"]');
-      if (!box) return null;
+      if (!box || isDraft(box)) return null;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(box.tagName)) return box;
       let root = box;
       while (root.parentElement?.isContentEditable) root = root.parentElement;
@@ -1735,6 +1824,30 @@
       return null;
     }
     const isComposer = (node) => !!composerOf(node);
+    function isDraft(el) {
+      return el?.tagName === "TEXTAREA" && !!el.value.trim() && !!el.closest(CLAUDE_MSG) && !el.closest("form") && el.checkVisibility();
+    }
+    const KEY_USERS = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"], [role="combobox"], [role="slider"], [role="listbox"], [role="menu"], [role="menubar"], [role="tablist"], [role="tree"], [role="grid"], [role="radiogroup"], [role="spinbutton"], [role="application"], video, audio';
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        const arrow = e.key === "ArrowLeft" ? "content:prev" : e.key === "ArrowRight" ? "content:next" : "";
+        if (!arrow && e.code !== "Space" || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.isComposing) return;
+        if (retired || !S.bar || S.bar.host.style.display === "none" || !["playing", "paused", "buffering", "loading"].includes(S.state)) return;
+        const at = e.composedPath()[0];
+        const user = at?.closest?.(KEY_USERS);
+        if (user) {
+          const empty = arrow && isComposer(user) && !/^(INPUT|SELECT|VIDEO|AUDIO)$/.test(user.tagName) && !(user.value ?? user.textContent ?? "").trim();
+          if (!empty) return;
+        } else if (!arrow && at?.closest?.('a, button, summary, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="tab"], [role="menuitem"], [role="option"]') && !S.bar.host.contains(at)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.repeat) return;
+        if (arrow) toBg({ type: arrow });
+        else togglePlay();
+      },
+      true
+    );
     function showPill(rect) {
       if (!S.pill) {
         const host = document.createElement("div");

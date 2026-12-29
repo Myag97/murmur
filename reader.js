@@ -166714,7 +166714,7 @@ function silence(seconds = 20, rate = 8e3) {
   new Uint8Array(b3.buffer, 44).fill(128);
   return new Blob([b3.buffer], { type: "audio/wav" });
 }
-function keepPlaying(controls) {
+function keepPlaying(controls, art = "icons/128.png") {
   let audio = null;
   let want = false;
   let held = false;
@@ -166760,7 +166760,7 @@ function keepPlaying(controls) {
       ms3.playbackState = on2 ? "playing" : status2 === "paused" ? "paused" : "none";
       if ((on2 || status2 === "paused") && title && ms3.metadata?.title !== title) {
         try {
-          ms3.metadata = new MediaMetadata({ title, artist: "Murmur", artwork: [{ src: "icons/128.png", sizes: "128x128", type: "image/png" }] });
+          ms3.metadata = new MediaMetadata({ title, artist: "Murmur", artwork: art ? [{ src: art, sizes: "128x128", type: "image/png" }] : [] });
         } catch {
         }
       }

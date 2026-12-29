@@ -39863,8 +39863,8 @@ ${fake_token_around_image}${global_img_token}` + image_token.repeat(image_seq_le
          * @throws {Error} If an object is found for a matching key and its __type property is not "AddedToken".
          * @private
          */
-        getToken(...keys) {
-          for (const key of keys) {
+        getToken(...keys2) {
+          for (const key of keys2) {
             const item = this.config[key];
             if (!item) continue;
             if (typeof item === "object") {
@@ -98384,9 +98384,9 @@ function createEngine({ wasmPaths, onEvent, maker = null }) {
   async function modelCached(modelId, dtype) {
     try {
       const c3 = await caches.open("transformers-cache");
-      const keys = await c3.keys();
+      const keys2 = await c3.keys();
       const file = dtype === "fp32" ? "/onnx/model.onnx" : "/onnx/model_quantized.onnx";
-      return keys.some((r2) => r2.url.includes(modelId) && r2.url.endsWith(file));
+      return keys2.some((r2) => r2.url.includes(modelId) && r2.url.endsWith(file));
     } catch {
       return false;
     }
@@ -99162,6 +99162,86 @@ function watchApp(engine2) {
   return { wake };
 }
 
+// src/keep-playing.js
+function silence(seconds = 20, rate = 8e3) {
+  const n2 = seconds * rate;
+  const b3 = new DataView(new ArrayBuffer(44 + n2));
+  const word = (at, s3) => [...s3].forEach((c3, i3) => b3.setUint8(at + i3, c3.charCodeAt(0)));
+  word(0, "RIFF");
+  b3.setUint32(4, 36 + n2, true);
+  word(8, "WAVEfmt ");
+  b3.setUint32(16, 16, true);
+  b3.setUint16(20, 1, true);
+  b3.setUint16(22, 1, true);
+  b3.setUint32(24, rate, true);
+  b3.setUint32(28, rate, true);
+  b3.setUint16(32, 1, true);
+  b3.setUint16(34, 8, true);
+  word(36, "data");
+  b3.setUint32(40, n2, true);
+  new Uint8Array(b3.buffer, 44).fill(128);
+  return new Blob([b3.buffer], { type: "audio/wav" });
+}
+function keepPlaying(controls, art = "icons/128.png") {
+  let audio = null;
+  let want = false;
+  let held = false;
+  const ms3 = navigator.mediaSession;
+  const start = () => {
+    want = true;
+    if (!audio) {
+      audio = new Audio(URL.createObjectURL(silence()));
+      audio.loop = true;
+      audio.addEventListener("pause", () => {
+        if (!want) return;
+        held = true;
+        controls.pause();
+      });
+      audio.addEventListener("play", () => {
+        if (!held) return;
+        held = false;
+        controls.play();
+      });
+    }
+    if (audio.paused) audio.play().catch(() => {
+    });
+  };
+  const halt = () => {
+    want = false;
+    if (audio && !audio.paused) audio.pause();
+  };
+  for (const [name, act] of [["play", controls.play], ["pause", controls.pause], ["nexttrack", controls.next], ["previoustrack", controls.prev], ["stop", controls.stop]]) {
+    try {
+      ms3?.setActionHandler(name, () => {
+        held = false;
+        act();
+      });
+    } catch {
+    }
+  }
+  return {
+    state(status, title) {
+      if (status === "playing" || status === "buffering" || status === "loading") start();
+      else halt();
+      if (!ms3) return;
+      const on2 = status === "playing" || status === "buffering" || status === "loading";
+      ms3.playbackState = on2 ? "playing" : status === "paused" ? "paused" : "none";
+      if ((on2 || status === "paused") && title && ms3.metadata?.title !== title) {
+        try {
+          ms3.metadata = new MediaMetadata({ title, artist: "Murmur", artwork: art ? [{ src: art, sizes: "128x128", type: "image/png" }] : [] });
+        } catch {
+        }
+      }
+      if (!on2 && status !== "paused" && audio) {
+        audio.removeAttribute("src");
+        audio.load();
+        audio = null;
+        held = false;
+      }
+    }
+  };
+}
+
 // src/offscreen.js
 var send = (msg) => chrome.runtime.sendMessage(msg).catch(() => {
 });
@@ -99176,6 +99256,7 @@ var engine = createEngine({
     else if (ev2.type === "state") {
       send({ type: "offscreen:state", state: ev2.state, detail: ev2.detail });
       if (ev2.state === "playing") appLink.wake();
+      if (ev2.state !== "loading") keys.state(ev2.state, "Reading aloud");
     } else if (ev2.type === "ended") send({ type: "offscreen:ended" });
     else if (ev2.type === "online-usage") {
       send({ type: "offscreen:online-usage", usage: ev2.usage });
@@ -99198,6 +99279,21 @@ var engine = createEngine({
       send({ type: "offscreen:diag", text: `slow sentence: ${(ev2.audioMs / 1e3).toFixed(1)} s of speech took ${(ev2.ms / 1e3).toFixed(1)} s to make (${ev2.online ? "Google's voice" : "Murmur's own voice"})` });
     }
   }
+});
+var keyed = (what, act) => () => {
+  send({ type: "offscreen:diag", text: `keyboard ${what} key; reading is ${engine.state.status}` });
+  act();
+};
+var keys = keepPlaying({
+  play: keyed("play", () => {
+    if (engine.state.status === "paused") engine.resume();
+  }),
+  pause: keyed("pause", () => {
+    if (["playing", "loading", "buffering"].includes(engine.state.status)) engine.pause();
+  }),
+  next: keyed("next", () => engine.seek({ delta: 1 })),
+  prev: keyed("back", () => engine.seek({ delta: -1 })),
+  stop: keyed("stop", () => engine.pause())
 });
 var slowSaidAt = 0;
 var ownVoiceWhy = "";
